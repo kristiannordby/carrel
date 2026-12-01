@@ -1,0 +1,662 @@
+{
+ "id": "smc",
+ "label": "SMC",
+ "title": "M-smoothness, m-strong Convexity, and Convexity",
+ "short": "Smooth & strongly convex",
+ "src": "Fall_2026_15_C57-L18.pdf; Lecture 17.pdf; Recitation_11.pdf; Lecture 19 Stochastic Grad Descent.pdf; Fall_2026_15_C57-L20.pdf",
+ "brief": "A conceptual review of the three assumptions behind the second half of the course, through \"suppose ...\" questions. Convexity: every tangent lies below $f$, so a stationary point is a global minimum (L17 p.32, L18 p.12), but it guarantees neither that a minimiser exists nor that it is unique. $M$-smoothness: a parabola of curvature $M$ sits on top of $f$ at every point, so a step of $1/M$ always decreases $f$; it says nothing about global optimality. $m$-strong convexity: a parabola of curvature $m$ sits under $f$, so there is exactly one minimiser, and the gradient certifies how close you are. Together they give gradient descent linear convergence at rate $1-\\frac mM$ (L18 p.25). The same constants run through SGD's noise ball (L19 p.27) and Newton's damped phase (L20 p.17).",
+ "kp": [
+  "Convex: tangents underestimate, so $\\nabla f=0$ means a global minimum.",
+  "Convexity alone: no existence ($e^x$), no uniqueness (flat bottoms), no rate.",
+  "$M$-smooth: a ceiling on curvature; $\\alpha=1/M$ drops $f$ by $\\ge\\frac1{2M}\\|\\nabla f\\|^2$.",
+  "Smoothness alone: $f$ goes down, with no global guarantee; $\\alpha>2/M$ can diverge.",
+  "$m$-strongly convex: a floor on curvature; a unique minimiser; $f-z^*\\le\\frac1{2m}\\|\\nabla f\\|^2$.",
+  "Smooth + convex: $O(1/k)$. Smooth + strongly convex: $(1-\\frac mM)^k$.",
+  "Only $M/m$ matters for the rate; the step size comes from $M$, the progress from $m$.",
+  "Convex + ridge is $\\lambda$-strongly convex; logistic loss is smooth and convex, not strongly convex.",
+  "SGD: a linear phase into a noise ball $\\frac{M\\alpha\\sigma^2}{2m}$.",
+  "Newton: global convergence via $M$ and $m$; local convergence needs no convexity."
+ ],
+ "topics": [
+  {
+   "n": "Convexity: what it lets you conclude",
+   "x": "Every tangent lies below a convex function, so a zero gradient proves a global minimum and all local minima share one value. It does not promise that a minimiser exists or is unique, and on its own it gives no convergence rate."
+  },
+  {
+   "n": "M-smoothness: a ceiling on curvature",
+   "x": "The gradient changes by at most $M$ per unit of distance, so a parabola of curvature $M$ sits on top of $f$. That makes the step $1/M$ safe: guaranteed decrease, with divergence possible above $2/M$. It says nothing about global optimality."
+  },
+  {
+   "n": "m-strong convexity: a floor on curvature",
+   "x": "$f$ curves up at least like $\\frac m2\\|x\\|^2$: no flat stretches, exactly one minimiser, and the gradient norm bounds both the value gap and the distance to $x^*$. Adding convex terms keeps it; a ridge penalty creates it."
+  },
+  {
+   "n": "Both together: rates and conditioning",
+   "x": "With both, gradient descent converges linearly at $1-\\frac mM$; with smoothness and convexity alone, only at $O(1/k)$. The ratio $M/m$ (the conditioning) sets the speed; rescaling improves it."
+  },
+  {
+   "n": "Beyond gradient descent: SGD and Newton",
+   "x": "SGD under the same assumptions converges linearly into a noise ball whose size scales with the step. Newton's global convergence uses $M$ and $m$ in its damped phase; its fast local phase needs no convexity."
+  }
+ ],
+ "cards": [
+  {
+   "f": "Convexity, in one picture",
+   "b": "Every chord lies above the graph, equivalently every tangent lies below it: $f(y)\\ge f(x)+\\nabla f(x)^\\top(y-x)$.",
+   "x": "Payoff: $\\nabla f(x^*)=0$ means a global minimum (L18 p.12).",
+   "t": 0,
+   "ref": "Lecture 17.pdf p.32"
+  },
+  {
+   "f": "What convexity does NOT give you",
+   "b": "Existence of a minimiser ($e^x$), uniqueness (flat bottoms), or a rate for gradient descent on its own.",
+   "x": "Existence and uniqueness come from strong convexity; rates need smoothness too.",
+   "t": 0,
+   "ref": "Fall_2026_15_C57-L18.pdf p.12"
+  },
+  {
+   "f": "M-smoothness, in one picture",
+   "b": "A parabola of curvature $M$ sits on top of $f$ at every point: $f(y)\\le f(x)+\\nabla f(x)^\\top(y-x)+\\frac M2\\|y-x\\|^2$.",
+   "x": "A ceiling on curvature. Says nothing about convexity.",
+   "t": 1,
+   "ref": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "f": "What smoothness buys gradient descent",
+   "b": "A safe step: with $\\alpha=1/M$ each step drops $f$ by at least $\\frac1{2M}\\|\\nabla f(x^k)\\|^2$. Steps above $2/M$ can diverge.",
+   "x": "Overestimating $M$: safe but slow. Underestimating it: can blow up.",
+   "t": 1,
+   "ref": "Fall_2026_15_C57-L18.pdf p.26"
+  },
+  {
+   "f": "m-strong convexity, in one picture",
+   "b": "A parabola of curvature $m$ sits under $f$ at every point: $f(y)\\ge f(x)+\\nabla f(x)^\\top(y-x)+\\frac m2\\|y-x\\|^2$.",
+   "x": "A floor on curvature: no flat stretches, exactly one minimiser.",
+   "t": 2,
+   "ref": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "f": "What strong convexity buys you",
+   "b": "The gradient certifies optimality: $f(x)-z^*\\le\\frac1{2m}\\|\\nabla f(x)\\|^2$ and $\\|x-x^*\\|\\le\\frac2m\\|\\nabla f(x)\\|$.",
+   "x": "So \"stop when the gradient is small\" is reliable only with $m>0$.",
+   "t": 2,
+   "ref": "Fall_2026_15_C57-L18.pdf p.26"
+  },
+  {
+   "f": "Strongly convex + convex = ?",
+   "b": "Strongly convex with the same $m$: adding convex terms only adds curvature. Any convex loss + $\\frac\\lambda2\\|\\beta\\|^2$ is $\\lambda$-strongly convex.",
+   "x": "Ridge turns flat least squares ($p>n$) into a unique minimiser.",
+   "t": 2,
+   "ref": "Fall_2026_15_C57-L18.pdf p.13"
+  },
+  {
+   "f": "The four combinations, with examples",
+   "b": "Smooth and strongly convex: $x^2$. Smooth, convex, not strongly: $\\log(1+e^x)$. Strongly convex, not smooth: $x^2+x^4$. Smooth, not convex: $\\sin x$.",
+   "x": "Floor and ceiling are independent; $m\\le M$ only when both exist.",
+   "t": 2,
+   "ref": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "f": "Gradient-descent rates by assumption ($\\alpha=1/M$)",
+   "b": "Smooth only: $f$ decreases, no global guarantee. Smooth + convex: $f(x^k)-z^*\\le\\frac{\\|x^0-x^*\\|^2}{2\\alpha k}$, $O(1/\\varepsilon)$ iterations. Smooth + strongly convex: $(1-\\frac mM)^k$, $O(\\frac Mm\\log\\frac1\\varepsilon)$.",
+   "x": "$10^{-2}\\to10^{-4}$: 100x more iterations vs about 2x.",
+   "t": 3,
+   "ref": "Fall_2026_15_C57-L18.pdf p.25"
+  },
+  {
+   "f": "Why only $M/m$ matters",
+   "b": "Scaling $f$ scales $M$ and $m$ together; their ratio bounds the Hessian's condition number, the stretch of the level sets. Step size comes from $M$, guaranteed progress from $m$.",
+   "x": "$M=m$: one step. $M/m$ large: zigzag; fix it by rescaling.",
+   "t": 3,
+   "ref": "Fall_2026_15_C57-L18.pdf p.49"
+  },
+  {
+   "f": "SGD under $M$-smooth + $m$-strongly convex",
+   "b": "$\\mathbb Ef(x^k)-z^*\\le(1-\\alpha m)^k(f(x^0)-z^*)+\\frac{M\\alpha\\sigma^2}{2m}$: linear progress into a noise ball, then fluctuation.",
+   "x": "Smaller $\\alpha$: smaller ball, slower approach. Keep the best iterate.",
+   "t": 4,
+   "ref": "Lecture 19 Stochastic Grad Descent.pdf p.27"
+  },
+  {
+   "f": "Newton and these assumptions",
+   "b": "Global convergence uses $M$ and $m$: a damped phase with $\\alpha=m/M$ gains $\\gamma$ per step, then a quadratic local phase. Local convergence needs no convexity, only a nonsingular Hessian at $x^*$.",
+   "x": "Newton finds maxima and saddles too.",
+   "t": 4,
+   "ref": "Fall_2026_15_C57-L20.pdf p.17"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Suppose $f$ is convex and differentiable, and gradient descent stops at $\\bar x$ with $\\nabla f(\\bar x)=0$. What can you conclude?",
+   "o": [
+    "$\\bar x$ is a global minimum: the flat tangent plane at $\\bar x$ lies below $f$ everywhere",
+    "$\\bar x$ is a local minimum, but there may be a better one elsewhere",
+    "Nothing until you check that $\\nabla^2 f(\\bar x)\\succ0$",
+    "$\\bar x$ could be a saddle point"
+   ],
+   "a": 0,
+   "e": "For convex $f$, $f(x)\\ge f(\\bar x)+\\nabla f(\\bar x)^\\top(x-\\bar x)=f(\\bar x)$ for every $x$ (L18 p.12). That is the payoff of convexity: a local, first-order check certifies a global minimum, with no second-order test needed.",
+   "d": "easy",
+   "t": 0,
+   "src": "Fall_2026_15_C57-L18.pdf p.12"
+  },
+  {
+   "q": "Now suppose $f$ is differentiable but NOT convex, and gradient descent converges to $\\bar x$ with $\\nabla f(\\bar x)=0$. What can you conclude?",
+   "o": [
+    "Only that $\\bar x$ is stationary: it may be a local minimum that is not global, or a saddle. Rerun from several starting points and keep the best",
+    "$\\bar x$ is a global minimum, because gradient descent decreased $f$ at every step",
+    "$\\bar x$ is a local minimum, guaranteed",
+    "$\\bar x$ is a global minimum if the step size was $1/M$"
+   ],
+   "a": 0,
+   "e": "Monotone decrease only means you went downhill from where you started. Without convexity, where you end up depends on the initialisation (L18 p.33), and a zero gradient can also be a saddle (L18 p.14). The lecture's remedy is multiple starts, keeping the best.",
+   "d": "medium",
+   "t": 0,
+   "src": "Fall_2026_15_C57-L18.pdf p.33"
+  },
+  {
+   "q": "A classmate runs gradient descent on a function they say is convex, from 10 starting points. All 10 runs end with tiny gradients but with clearly different objective values. What is the most likely explanation?",
+   "o": [
+    "$f$ is not actually convex, or the runs have not converged: for convex $f$ every stationary point is a global minimum, so all their values would equal $z^*$",
+    "Normal: convex functions have many local minima, and initialisation decides which one you reach",
+    "The step size was too small; with $\\alpha=1/M$ the values would agree",
+    "Convex functions have a unique minimiser, so 9 of the runs found saddle points"
+   ],
+   "a": 0,
+   "e": "Convex functions can have several minimisers, but they all share the same value $z^*$, and convex functions have no saddles. Different values at near-stationary points are a red flag about the convexity claim, or about convergence.",
+   "d": "medium",
+   "t": 0,
+   "src": "Fall_2026_15_C57-L18.pdf p.14"
+  },
+  {
+   "q": "Suppose a convex $f$ has two different minimisers $x_1\\ne x_2$, both with value $z^*$. What about the points between them?",
+   "o": [
+    "Every point on the segment between them is also a minimiser",
+    "They have values above $z^*$; there is a bump between the two minima",
+    "Impossible: a convex function has at most one minimiser",
+    "Only the midpoint is guaranteed to be a minimiser"
+   ],
+   "a": 0,
+   "e": "By the definition, $f(\\theta x_1+(1-\\theta)x_2)\\le\\theta z^*+(1-\\theta)z^*=z^*$, and nothing is below $z^*$. So the set of minimisers of a convex function is convex: a single point, a segment, a flat region. Uniqueness needs more (strict or strong convexity).",
+   "d": "medium",
+   "t": 0,
+   "src": "Lecture 17.pdf p.28"
+  },
+  {
+   "q": "Is it possible for a convex, differentiable $f$ on $\\mathbb R$ to have no minimiser at all?",
+   "o": [
+    "Yes: $e^x$ is convex, and its infimum 0 is never attained, so gradient descent drifts off toward $-\\infty$",
+    "No: every convex function attains its minimum",
+    "No: convexity means there is a point with zero gradient",
+    "Only if it is not differentiable"
+   ],
+   "a": 0,
+   "e": "Convexity says that a stationary point is a global minimum (L18 p.12), not that one exists. $e^x$ has no stationary point. Strong convexity is what guarantees a minimiser exists: the quadratic floor forces $f$ upward in every direction.",
+   "d": "medium",
+   "t": 0,
+   "src": "Fall_2026_15_C57-L18.pdf p.12"
+  },
+  {
+   "q": "Suppose $f$ is convex on $\\mathbb R$, with $f(3)=5$ and $f'(3)=2$. What do you know about $f(0)$?",
+   "o": [
+    "$f(0)\\ge-1$",
+    "$f(0)\\le-1$",
+    "$f(0)\\ge5$",
+    "Nothing without more information"
+   ],
+   "a": 0,
+   "e": "The tangent at 3 underestimates a convex function everywhere (L17 p.32): $f(0)\\ge f(3)+f'(3)(0-3)=5-6=-1$. Local information gives a global bound. This is the whole intuition of the first-order condition.",
+   "d": "easy",
+   "t": 0,
+   "src": "Lecture 17.pdf p.32"
+  },
+  {
+   "q": "Suppose you check that $\\nabla^2f(x^*)\\succeq0$ at the point $x^*$ where gradient descent stopped. Can you conclude that $f$ is convex?",
+   "o": [
+    "No: convexity needs $\\nabla^2 f(x)\\succeq0$ at every $x$, not just at one point",
+    "Yes: a PSD Hessian at a stationary point proves convexity",
+    "Yes, provided $\\nabla f(x^*)=0$ as well",
+    "Only if the Hessian is positive definite there"
+   ],
+   "a": 0,
+   "e": "The second-order test is a statement about the whole domain (L17 p.35). $x^3+x^2$ has a PSD Hessian near 0 yet is not convex. A PSD Hessian at a stationary point is only a local, second-order condition (L18 p.14).",
+   "d": "medium",
+   "t": 0,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Suppose you fit logistic regression by maximising the log-likelihood $f(\\beta)$, and find $\\beta^*$ with $\\nabla f(\\beta^*)=0$. Is $\\beta^*$ the maximum-likelihood estimate?",
+   "o": [
+    "Yes: $\\nabla^2f(\\beta)=-X^\\top WX\\preceq0$, so $f$ is concave, and maximising a concave function is a convex problem in which stationary means global",
+    "Not necessarily: it could be a local maximum",
+    "No: you need a minimum, and $\\nabla f=0$ at a maximum is a saddle",
+    "Only if Newton's method was used to find it"
+   ],
+   "a": 0,
+   "e": "L20 p.8 calls logistic regression \"a convex optimization problem: max $f(\\beta)$ with $\\nabla^2f\\preceq0$\". Flip the sign: minimising $-f$, a convex function, and a stationary point is the global optimum, whichever algorithm found it.",
+   "d": "medium",
+   "t": 0,
+   "src": "Fall_2026_15_C57-L20.pdf p.8"
+  },
+  {
+   "q": "In one sentence, what does M-smoothness tell you about $f$?",
+   "o": [
+    "The slope can change by at most $M$ per unit of distance, so $f$ never curves upward faster than a parabola of curvature $M$: at every point a parabola sits on top of it",
+    "The function grows at least as fast as a parabola of curvature $M$",
+    "The function itself changes by at most $M$ per unit of distance",
+    "The function is convex with curvature exactly $M$"
+   ],
+   "a": 0,
+   "e": "Lipschitz gradient, $\\|\\nabla f(x)-\\nabla f(y)\\|\\le M\\|x-y\\|$, gives the upper quadratic bound on L18 p.23: a ceiling over $f$. A floor would be strong convexity, and a bound on $f$ itself is ordinary Lipschitz continuity.",
+   "d": "easy",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "q": "Suppose all you know is that $f$ is $M$-smooth (not necessarily convex). What does gradient descent with $\\alpha=1/M$ guarantee?",
+   "o": [
+    "$f$ decreases at every step, by at least $\\frac1{2M}\\|\\nabla f(x^k)\\|^2$, but nothing about reaching a global minimum",
+    "Convergence to a global minimum at rate $O(1/k)$",
+    "Linear convergence to the global minimum",
+    "Nothing at all: without convexity the step could increase $f$"
+   ],
+   "a": 0,
+   "e": "The descent step uses only the smoothness ceiling (L18 p.26, step 1). The $O(1/k)$ rate also needs convexity (L18 p.24), and the linear rate needs strong convexity (p.25). Smoothness makes a step safe; convexity makes the destination global.",
+   "d": "medium",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.26"
+  },
+  {
+   "q": "Suppose $f$ is $M$-smooth with $M=4$, and at the current point $\\|\\nabla f(x^k)\\|=6$. With $\\alpha=1/M$, how much is $f$ guaranteed to drop on this step?",
+   "o": [
+    "At least 4.5",
+    "At least 9",
+    "At least 0.75",
+    "At least 1.5"
+   ],
+   "a": 0,
+   "e": "$\\frac1{2M}\\|\\nabla f\\|^2=\\frac{36}{8}=4.5$. Forgetting the $\\tfrac12$ gives 9; not squaring the gradient gives 0.75. Big gradients mean big guaranteed progress, which is why gradient descent slows down near the optimum.",
+   "d": "easy",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.26"
+  },
+  {
+   "q": "Suppose the true smoothness constant is $M=10$ but you overestimate it as $100$ and use $\\alpha=1/100$ (on a convex $f$). What happens?",
+   "o": [
+    "It still converges safely, but more slowly: the bound $\\|x^0-x^*\\|^2/(2\\alpha k)$ is 10 times larger",
+    "It can diverge, because the step does not match $M$",
+    "Nothing changes; the rate depends only on $M$",
+    "It converges faster, because small steps never overshoot"
+   ],
+   "a": 0,
+   "e": "Any $\\alpha\\le1/M_{\\text{true}}$ keeps the guaranteed decrease. But per L18 p.24, convergence is faster when $\\alpha$ is larger \"yet not too large\". A 10x smaller step means 10x more iterations for the same bound.",
+   "d": "medium",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.24"
+  },
+  {
+   "q": "Suppose instead you UNDERestimate it: the true $M=10$, but you use $\\alpha=1/2$. What can go wrong?",
+   "o": [
+    "The steps can overshoot and even diverge: on $f=5x^2$ the update is $x^{k+1}=(1-\\alpha\\cdot10)x^k=-4x^k$",
+    "Nothing: a larger step is always faster",
+    "It converges, just sub-linearly",
+    "It converges to a different minimum"
+   ],
+   "a": 0,
+   "e": "With $\\alpha>2/M$ the iterates bounce across the minimum with growing amplitude: the \"large step sizes: unstable behaviour\" on L18 p.32. The ceiling no longer covers the step, so the descent guarantee is lost.",
+   "d": "hard",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.32"
+  },
+  {
+   "q": "Suppose $f$ is convex and $M$-smooth with $M=2$, $\\alpha=1/M$, and $\\|x^0-x^*\\|^2=50$. What does the lecture's bound give after $k=100$ iterations?",
+   "o": [
+    "$f(x^{100})-z^*\\le0.5$",
+    "$f(x^{100})-z^*\\le0.25$",
+    "$f(x^{100})-z^*\\le2$",
+    "$f(x^{100})-z^*\\le0.05$"
+   ],
+   "a": 0,
+   "e": "$\\frac{\\|x^0-x^*\\|^2}{2\\alpha k}=\\frac{50}{2\\cdot0.5\\cdot100}=0.5$. This is sub-linear convergence: the error shrinks like $1/k$, so 10x more accuracy costs 10x more iterations.",
+   "d": "medium",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.24"
+  },
+  {
+   "q": "In the convex, smooth setting, suppose you start twice as close to $x^*$ (half the initial distance). What happens to the bound on $f(x^k)-z^*$?",
+   "o": [
+    "It is divided by 4",
+    "It is divided by 2",
+    "It is unchanged; only $M$ matters",
+    "It is divided by $\\sqrt2$"
+   ],
+   "a": 0,
+   "e": "The bound is proportional to $\\|x^0-x^*\\|^2$: halving the distance quarters it. This is the \"initial condition\" driver on L18 p.24. In the strongly convex case, the initial gap enters only as a constant in front of $(1-m/M)^k$.",
+   "d": "hard",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.24"
+  },
+  {
+   "q": "Suppose $f(x)=|x|$, which is convex but has a kink at 0. Is it $M$-smooth for some $M$, and what does gradient descent with a constant step do?",
+   "o": [
+    "Not smooth: the slope jumps from $-1$ to $+1$, so no $M$ bounds its change, and constant-step descent keeps hopping over 0 instead of settling",
+    "Smooth with $M=1$, because its slope is at most 1",
+    "Smooth with $M=0$, because it is piecewise linear",
+    "Smooth with $M=2$, the size of the jump"
+   ],
+   "a": 0,
+   "e": "Smoothness bounds how fast the gradient changes, not how large it is. At a kink the gradient changes by 2 over an arbitrarily small distance. With a constant step, the gradient never shrinks near the minimum, so the iterates oscillate around 0 at the scale of the step.",
+   "d": "medium",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "q": "Suppose $f$ is $M$-smooth. Which statement is FALSE?",
+   "o": [
+    "$f$ must be convex",
+    "$f(y)\\le f(x)+\\nabla f(x)^\\top(y-x)+\\frac M2\\|y-x\\|^2$ for all $x,y$",
+    "Gradient descent with $\\alpha=1/M$ decreases $f$ at every step (until it stops)",
+    "$f$ cannot curve upward faster than curvature $M$"
+   ],
+   "a": 0,
+   "e": "Smoothness is a ceiling only. $\\sin x$ is 1-smooth and not convex. The other three statements are exactly what smoothness gives (L18 pp.23, 26).",
+   "d": "medium",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "q": "In one sentence, what does $m$-strong convexity tell you about $f$?",
+   "o": [
+    "$f$ curves upward at least as fast as a parabola of curvature $m$: at every point a parabola sits underneath it, so there are no flat stretches",
+    "The slope changes by at most $m$ per unit of distance",
+    "$f$ is convex and has a minimum",
+    "$f(x)\\ge m$ everywhere"
+   ],
+   "a": 0,
+   "e": "The definition ($f-\\frac m2\\|x\\|^2$ convex) is equivalent to the lower quadratic bound on L18 p.23: a floor under $f$. A merely convex function can be flat or have no minimum; a strongly convex one cannot.",
+   "d": "easy",
+   "t": 2,
+   "src": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "q": "Suppose $f$ is $m$-strongly convex with $m=0.5$, and at the current point $\\|\\nabla f(x)\\|=0.2$. How far from optimal can $f(x)$ be?",
+   "o": [
+    "$f(x)-z^*\\le0.04$",
+    "$f(x)-z^*\\le0.4$",
+    "$f(x)-z^*\\le0.08$",
+    "$f(x)-z^*\\le0.01$"
+   ],
+   "a": 0,
+   "e": "Minimising the lower bound gives $z^*\\ge f(x)-\\frac1{2m}\\|\\nabla f(x)\\|^2$ (L18 p.26, step 2), so the gap is at most $\\frac{0.04}{1}=0.04$. This is why the gradient norm is a trustworthy stopping rule under strong convexity.",
+   "d": "medium",
+   "t": 2,
+   "src": "Fall_2026_15_C57-L18.pdf p.26"
+  },
+  {
+   "q": "Why is \"stop when $\\|\\nabla f\\|$ is small\" a reliable stopping rule under strong convexity, but not under plain convexity?",
+   "o": [
+    "A bowl with curvature at least $m$ cannot be nearly flat far from its bottom, so a small slope proves you are near the optimum. A merely convex function can be almost flat far from its minimum",
+    "Strong convexity makes the gradient exactly zero at the optimum; plain convexity does not",
+    "Under plain convexity the gradient is never small",
+    "It is equally reliable in both cases"
+   ],
+   "a": 0,
+   "e": "The bound $f(x)-z^*\\le\\frac1{2m}\\|\\nabla f(x)\\|^2$ needs $m>0$. With $m=0$, the slope gives no guarantee: $x^4$ has a tiny gradient on a wide flat bottom, and $e^x$ has a tiny gradient with no minimum at all.",
+   "d": "medium",
+   "t": 2,
+   "src": "Fall_2026_15_C57-L18.pdf p.26"
+  },
+  {
+   "q": "Suppose $f$ is $m$-strongly convex and you know $\\|\\nabla f(x)\\|$. What does the strong-convexity bound say about the distance to the minimiser?",
+   "o": [
+    "$\\|x-x^*\\|\\le\\frac2m\\|\\nabla f(x)\\|$: a small gradient also means you are close in $x$, not just in value",
+    "Nothing: strong convexity bounds values, not distances",
+    "$\\|x-x^*\\|\\le\\frac M2\\|\\nabla f(x)\\|$",
+    "$\\|x-x^*\\|\\ge\\frac1m\\|\\nabla f(x)\\|$"
+   ],
+   "a": 0,
+   "e": "Put $y=x^*$ in the lower bound and use $f(x)\\ge z^*$: $0\\ge\\nabla f(x)^\\top(x^*-x)+\\frac m2\\|x^*-x\\|^2\\ge-\\|\\nabla f(x)\\|\\|x-x^*\\|+\\frac m2\\|x-x^*\\|^2$. Divide by $\\|x-x^*\\|$. (Derived from L18 p.23; not stated on the slides.)",
+   "d": "hard",
+   "t": 2,
+   "src": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "q": "Suppose you fit plain least squares $\\frac12\\|y-X\\beta\\|^2$ with more features than observations, so $X^\\top X$ is singular. Is the objective strongly convex, and what changes if you add $\\frac\\lambda2\\|\\beta\\|^2$?",
+   "o": [
+    "Not strongly convex: it is flat along the null space of $X$, with infinitely many minimisers. The ridge term makes $\\nabla^2f=X^\\top X+\\lambda I\\succeq\\lambda I$: strongly convex, with a unique minimiser",
+    "It is strongly convex already, because least squares is a convex quadratic",
+    "Neither is strongly convex, because $X^\\top X$ is singular",
+    "Adding $\\lambda$ makes it smooth but not strongly convex"
+   ],
+   "a": 0,
+   "e": "Strong convexity needs curvature at least $m>0$ in every direction. L18 p.13 shows $u^\\top(X^\\top X+\\lambda I)u=\\|Xu\\|^2+\\lambda\\|u\\|^2>0$: the penalty supplies the missing curvature, and with it uniqueness and gradient descent's linear rate.",
+   "d": "medium",
+   "t": 2,
+   "src": "Fall_2026_15_C57-L18.pdf p.13"
+  },
+  {
+   "q": "Suppose $f$ is $m$-strongly convex and $h$ is any convex function. Is $g=f+h$ strongly convex?",
+   "o": [
+    "Yes, with the same $m$: $g-\\frac m2\\|x\\|^2=(f-\\frac m2\\|x\\|^2)+h$ is a sum of convex functions",
+    "Only if $h$ is also strongly convex",
+    "No: adding a function that may be flat destroys strong convexity",
+    "Yes, but with constant $m/2$"
+   ],
+   "a": 0,
+   "e": "Straight from the definition on L18 p.23. Adding convex terms can only add curvature. That is why any convex loss plus a ridge penalty $\\frac\\lambda2\\|\\beta\\|^2$ is $\\lambda$-strongly convex.",
+   "d": "hard",
+   "t": 2,
+   "src": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "q": "Can a function be strongly convex but NOT $M$-smooth for any $M$?",
+   "o": [
+    "Yes: $f(x)=x^2+x^4$ has $f''=2+12x^2\\ge2$ (2-strongly convex), but its curvature is unbounded",
+    "No: strong convexity implies smoothness",
+    "No: $m\\le M$ forces both to exist together",
+    "Only if $f$ is not differentiable"
+   ],
+   "a": 0,
+   "e": "The two conditions are independent: a floor and a ceiling on curvature. $m\\le M$ only applies when both exist. Without a ceiling, no constant step is safe everywhere, which is one reason line search exists.",
+   "d": "medium",
+   "t": 2,
+   "src": "Fall_2026_15_C57-L18.pdf p.23"
+  },
+  {
+   "q": "Can a function be convex and $M$-smooth but NOT strongly convex?",
+   "o": [
+    "Yes: the logistic loss $\\log(1+e^x)$ has $0<f''\\le\\frac14$, but its curvature tends to 0, so no $m>0$ works (it has no minimiser, either)",
+    "No: smooth convex functions are always strongly convex",
+    "Only for linear functions",
+    "No: $f''>0$ everywhere means strongly convex"
+   ],
+   "a": 0,
+   "e": "Strictly convex ($f''>0$) is not strongly convex ($f''\\ge m>0$). This is the logistic-regression loss from L20 p.8: unregularised logistic regression is smooth and convex, but only $O(1/k)$ for gradient descent, and on separable data it has no finite minimiser.",
+   "d": "medium",
+   "t": 2,
+   "src": "Fall_2026_15_C57-L20.pdf p.8"
+  },
+  {
+   "q": "You need gradient descent's error to shrink by a fixed factor every iteration (linear convergence). Which assumptions does the lecture's guarantee need?",
+   "o": [
+    "$M$-smooth AND $m$-strongly convex",
+    "$M$-smooth and convex",
+    "Convex only",
+    "$m$-strongly convex only"
+   ],
+   "a": 0,
+   "e": "L18 p.25: $f(x^k)-z^*\\le(1-\\frac mM)^k(f(x^0)-z^*)$ under both. The proof needs the ceiling (each step drops $f$ by $\\frac1{2M}\\|\\nabla f\\|^2$) and the floor (the gradient is large when the gap is large). Smooth plus convex gives only $O(1/k)$.",
+   "d": "easy",
+   "t": 3,
+   "src": "Fall_2026_15_C57-L18.pdf p.25"
+  },
+  {
+   "q": "To improve accuracy from $\\varepsilon=10^{-2}$ to $\\varepsilon=10^{-4}$, how does the iteration count scale under each guarantee?",
+   "o": [
+    "Convex and smooth: about 100x more iterations; strongly convex and smooth: about 2x more",
+    "About 100x more in both cases",
+    "About 2x more in both cases",
+    "Convex and smooth: about 2x more; strongly convex: about 100x more"
+   ],
+   "a": 0,
+   "e": "Sub-linear: $k\\sim\\frac{\\|x^0-x^*\\|^2}{2\\alpha\\varepsilon}$, so 100x smaller $\\varepsilon$ means 100x more (L18 p.24). Linear: $k\\sim\\frac Mm\\log\\frac1\\varepsilon$, and $\\log(10^4)/\\log(10^2)=2$ (L18 p.25). That is why strong convexity is worth so much.",
+   "d": "medium",
+   "t": 3,
+   "src": "Fall_2026_15_C57-L18.pdf p.25"
+  },
+  {
+   "q": "Function A has $M=10$, $m=1$. Function B has $M=1000$, $m=100$. With $\\alpha=1/M$ on each, which does the bound say converges faster?",
+   "o": [
+    "Neither: both have $M/m=10$, so both contract by $1-\\frac mM=0.9$ per step",
+    "A, because its curvature is smaller",
+    "B, because its curvature is larger",
+    "B, because it is more strongly convex"
+   ],
+   "a": 0,
+   "e": "Only the ratio matters, because scaling $f$ scales $M$ and $m$ together. The ratio bounds the condition number of the Hessian (L18 p.49): how elongated the level sets are, which is what actually slows gradient descent.",
+   "d": "medium",
+   "t": 3,
+   "src": "Fall_2026_15_C57-L18.pdf p.49"
+  },
+  {
+   "q": "Suppose $M=m$ (the floor and the ceiling coincide). What does gradient descent with $\\alpha=1/M$ do?",
+   "o": [
+    "It reaches $x^*$ in one step: $f$ is a perfectly round bowl $\\frac M2\\|x-x^*\\|^2+z^*$, and the rate factor is $1-\\frac mM=0$",
+    "It converges linearly with factor $\\frac12$",
+    "It stalls, because the step size is undefined",
+    "It diverges, because $M=m$ violates $m<M$"
+   ],
+   "a": 0,
+   "e": "When the upper and lower parabolas coincide, $f$ equals them. The gradient then points exactly at the centre, and a step of $1/M$ lands on it. Real problems sit between this ideal and badly conditioned valleys.",
+   "d": "medium",
+   "t": 3,
+   "src": "Fall_2026_15_C57-L18.pdf p.25"
+  },
+  {
+   "q": "Suppose your problem has $M/m=1000$ and gradient descent crawls. Which fix does the lecture suggest?",
+   "o": [
+    "Rescale the variables (diagonal scaling) to make the level sets rounder and lower the condition number",
+    "Use the larger step $\\alpha=1/m$ to speed up the flat directions",
+    "Just loosen $\\varepsilon$; conditioning does not matter for the rate",
+    "Drop the strongly convex part of the objective"
+   ],
+   "a": 0,
+   "e": "L18 pp.51-52: scaled gradient descent $x^{k+1}=x^k-\\alpha D\\nabla f(x^k)$, for example units in kilometres vs millimetres, took an example from $\\kappa=1668$ to $4.4$ and from 68 to 20 iterations. The bigger step $1/m$ would exceed $2/M$ in the steep direction and diverge. Newton's method (L20) is the extreme version of rescaling.",
+   "d": "hard",
+   "t": 3,
+   "src": "Fall_2026_15_C57-L18.pdf p.51"
+  },
+  {
+   "q": "Suppose $f$ is $M$-smooth and $m$-strongly convex with $M/m=50$, and someone uses $\\alpha=1/m$ \"because strong convexity is the important part\". What happens?",
+   "o": [
+    "It can diverge: $1/m=50/M$, far beyond the stable limit $2/M$ in the steepest direction",
+    "It converges faster, at rate $(1-\\frac mM)^k$ squared",
+    "It converges at the same rate, because only $M/m$ matters",
+    "It converges in one step"
+   ],
+   "a": 0,
+   "e": "The step size is set by the ceiling, $M$: it must be safe in the steepest direction. The floor, $m$, sets how much progress you are guaranteed. Mixing them up overshoots (L18 p.32, large steps are unstable).",
+   "d": "hard",
+   "t": 3,
+   "src": "Fall_2026_15_C57-L18.pdf p.32"
+  },
+  {
+   "q": "Suppose $f$ is $M$-smooth and $m$-strongly convex, and you run SGD with a constant step $\\alpha\\le1/M$ and gradient noise $\\sigma^2$. What does the lecture's guarantee say happens?",
+   "o": [
+    "Linear convergence down to a \"noise ball\" of size $\\frac{M\\alpha\\sigma^2}{2m}$, then fluctuation inside it, not convergence to $z^*$",
+    "Linear convergence all the way to $z^*$, like gradient descent",
+    "Sub-linear convergence to $z^*$",
+    "No guarantee at all, because SGD is random"
+   ],
+   "a": 0,
+   "e": "L19 p.27: $\\mathbb E f(x^k)-z^*\\le(1-\\alpha m)^k(f(x^0)-z^*)+\\frac{M\\alpha\\sigma^2}{2m}$. Two phases: fast linear progress, then persistent noise. The same $M$ and $m$ appear; the noise adds a floor on accuracy.",
+   "d": "medium",
+   "t": 4,
+   "src": "Lecture 19 Stochastic Grad Descent.pdf p.27"
+  },
+  {
+   "q": "In that SGD bound, which change shrinks the noise ball, and at what cost?",
+   "o": [
+    "A smaller step $\\alpha$: the ball $\\frac{M\\alpha\\sigma^2}{2m}$ shrinks, but the linear phase slows, since $(1-\\alpha m)^k$ contracts more slowly",
+    "A larger step $\\alpha$: it shrinks the ball and speeds convergence",
+    "More iterations alone: the ball shrinks as $k$ grows",
+    "A larger $M$: smoother functions have smaller noise balls"
+   ],
+   "a": 0,
+   "e": "The ball does not depend on $k$, so more iterations alone never remove it. It is the step-size trade-off again: small steps are accurate but slow. Better conditioning (larger $m$ relative to $M$) or lower noise $\\sigma^2$ (bigger mini-batches) also shrinks it.",
+   "d": "hard",
+   "t": 4,
+   "src": "Lecture 19 Stochastic Grad Descent.pdf p.27"
+  },
+  {
+   "q": "Suppose you train a neural network (a non-convex loss) with gradient descent or SGD. What does the theory from these lectures guarantee?",
+   "o": [
+    "No global guarantee: at best a stationary point. SGD's noise can help escape shallow local minima and saddles, and you should keep the best iterate seen",
+    "Convergence to the global minimum, because the loss is smooth",
+    "Linear convergence, because neural-network losses are strongly convex near the optimum",
+    "Global convergence if you use the step $1/M$"
+   ],
+   "a": 0,
+   "e": "L19 p.9: \"No guarantee of global convergence in non-convex optimization\". SGD helps in practice but still guarantees no global minimum, and L19 p.29 says to return the best solution visited, not the last one.",
+   "d": "medium",
+   "t": 4,
+   "src": "Lecture 19 Stochastic Grad Descent.pdf p.9"
+  },
+  {
+   "q": "What role do $M$-smoothness and $m$-strong convexity play in the global convergence of Newton's method (L20)?",
+   "o": [
+    "They guarantee the damped phase (step $\\alpha_k=m/M$) decreases $f$ by a fixed amount $\\gamma$ per iteration until the iterates are close, where quadratic convergence takes over",
+    "None: Newton's method needs no assumptions",
+    "They are needed for the local quadratic phase, but not for the global phase",
+    "They make Newton's method converge in one step"
+   ],
+   "a": 0,
+   "e": "L20 pp.17-18: the ceiling bounds how much the damped Newton step can overshoot ($\\lambda^2\\ge\\frac1M\\|\\nabla f\\|^2$), and the floor bounds the step length ($\\lambda^2\\ge m\\|d\\|^2$). Together they give progress $\\gamma=\\frac m{2M^2}\\eta^2$ per step, then $\\log\\log(1/\\varepsilon)$ local iterations.",
+   "d": "hard",
+   "t": 4,
+   "src": "Fall_2026_15_C57-L20.pdf p.17"
+  },
+  {
+   "q": "Does Newton's method need $f$ to be convex to converge quickly once it is near a solution?",
+   "o": [
+    "No: local quadratic convergence only needs the Hessian at $x^*$ to be nonsingular and well behaved, and Newton is attracted to maxima as well as minima",
+    "Yes: without convexity Newton's method diverges",
+    "Yes: it needs $m$-strong convexity even locally",
+    "No, and it always converges to a minimum"
+   ],
+   "a": 0,
+   "e": "L20 p.11: \"The algorithm and local convergence do not require the convexity of $f$.\" Newton seeks $\\nabla f=0$, so it is just as happy at a maximum or saddle. Convexity (with $M$ and $m$) is what makes the global picture safe.",
+   "d": "medium",
+   "t": 4,
+   "src": "Fall_2026_15_C57-L20.pdf p.11"
+  }
+ ],
+ "written": [
+  {
+   "q": "Let $f(x)=\\frac12x^\\top Qx-b^\\top x$ with $Q$ symmetric. For each case say whether $f$ is convex, $m$-strongly convex (give $m$) and $M$-smooth (give $M$), then what gradient descent with $\\alpha=1/M$ guarantees: (a) eigenvalues of $Q$ are 1 and 100; (b) eigenvalues 0 and 100, with $b$ in the range of $Q$; (c) eigenvalues $-1$ and 100.",
+   "m": "(a) $\\nabla^2f=Q$, so $m=1$ and $M=100$: strongly convex and smooth. Unique minimiser $Q^{-1}b$; linear convergence $f(x^k)-z^*\\le(0.99)^k(f(x^0)-z^*)$, about $100\\ln(1/\\varepsilon)$ iterations. Badly conditioned: rescaling would help.\n(b) Convex and 100-smooth, but not strongly convex ($m=0$: flat along the zero eigenvector). Minimisers exist (since $b$ is in the range of $Q$) and form a line; the guarantee is the sub-linear $f(x^k)-z^*\\le\\frac{\\|x^0-x^*\\|^2}{2\\alpha k}$, and the gradient norm is no longer a certificate of distance to a minimiser.\n(c) Not convex (a negative eigenvalue): $f$ is unbounded below along that eigenvector, so there is no minimum. It is still 100-smooth ($|\\lambda|\\le100$), so each step decreases $f$, but towards $-\\infty$, with no convergence guarantee.",
+   "k": [
+    "(a) $m=1$, $M=100$, linear rate $1-1/100$",
+    "(a) mentions conditioning or rescaling",
+    "(b) convex, not strongly convex; sub-linear rate; line of minimisers",
+    "(c) not convex, unbounded below",
+    "(c) still smooth: steps decrease $f$, but there is no convergence",
+    "Uses the Hessian eigenvalues to read off $m$ and $M$"
+   ],
+   "t": 3
+  },
+  {
+   "q": "For each claim, name the single assumption it relies on (convexity, $M$-smoothness, or $m$-strong convexity) and explain the intuition in one sentence: (a) \"A step of $1/M$ cannot increase $f$.\" (b) \"Since $\\nabla f(\\bar x)=0$, $\\bar x$ is a global minimum.\" (c) \"Because $\\|\\nabla f(x)\\|=0.01$, I am within $10^{-4}$ of the optimal value.\" (d) \"Every local minimum my solver finds has the same objective value.\" (e) \"There is exactly one minimiser.\"",
+   "m": "(a) $M$-smoothness: the parabola of curvature $M$ on top of $f$ is minimised exactly by the $1/M$ step, and $f$ sits below it.\n(b) Convexity: the tangent plane at $\\bar x$ is flat and lies below $f$ everywhere.\n(c) $m$-strong convexity, with $m\\ge\\frac12$: $f(x)-z^*\\le\\frac{\\|\\nabla f\\|^2}{2m}=\\frac{10^{-4}}{2m}$. A bowl with curvature at least $m$ cannot be nearly flat far from its bottom.\n(d) Convexity: every local minimum is global (L17 p.40), so all share the value $z^*$.\n(e) $m$-strong convexity (strict convexity suffices for uniqueness, but existence needs the quadratic floor): no flat stretches, and $f$ grows in every direction.",
+   "k": [
+    "(a) smoothness: the ceiling",
+    "(b) convexity: the tangent underestimates",
+    "(c) strong convexity, with the bound $\\|\\nabla f\\|^2/(2m)$",
+    "(d) convexity: local = global",
+    "(e) strong convexity: existence and uniqueness",
+    "Each answer gives a one-line intuition, not just a name"
+   ],
+   "t": 2
+  }
+ ]
+}
