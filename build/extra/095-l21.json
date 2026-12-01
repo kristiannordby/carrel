@@ -1,0 +1,442 @@
+{
+ "id": "l21",
+ "label": "L21",
+ "title": "Matrix Completion",
+ "short": "Low-rank completion",
+ "src": "lecture21.pdf",
+ "brief": "Many data sets are matrices with most entries missing (purchases, Netflix ratings, genomics), and nothing can be filled in without imposing structure. The standard structure is the low-rank assumption: each row is driven by a small number of factors (sparsity) whose effects add up (linearity), so $A = UV$ with $U \\in \\mathbb{R}^{n\\times k}$, $V \\in \\mathbb{R}^{k\\times m}$. Matrix completion minimizes squared loss over the observed pairs $\\Omega$ plus a regularizer subject to $X = UV$; Eckart–Young–Mirsky solves the fully observed case by truncated SVD, but zero-filling the gaps first is not a sound fix. Interpretable (inductive) completion restricts $V = SB$ to a sparse selection of $k$ out of $p$ known features, which becomes a binary convex problem solved by stochastic cutting planes, like sparse regression. General completion fixes $\\|V\\|_2 = 1$, uses a dual reformulation $c(V)$, and solves it with fastImpute: projected gradient descent on the sphere with stochastic sub-sampling and column chunking, which ran faster and more accurately than softImpute and MFSGD in simulations and on Netflix.",
+ "kp": [
+  "Without imposed structure, missing matrix entries cannot be filled; the low-rank assumption is the most common and successful structure.",
+  "Low rank = sparsity (few underlying factors drive interaction $i$–$j$) + linearity (factor effects are additive).",
+  "Row form $A_i = u_{i1}v_1 + \\dots + u_{ik}v_k$ stacks to $A = UV$, $U \\in \\mathbb{R}^{n\\times k}$ (users), $V \\in \\mathbb{R}^{k\\times m}$ (products).",
+  "Completion problem: $\\min_{U,V} \\frac{1}{n}\\sum_{(i,j)\\in\\Omega}(X_{ij}-A_{ij})^2 + R(U,V)$ s.t. $X = UV$; the loss only counts observed pairs.",
+  "Eckart–Young–Mirsky: best rank-$k$ Frobenius approximation of a complete $A$ is $\\sum_{i=1}^k \\sigma_i u_i v_i^T$ (truncated SVD).",
+  "Zero-filling the gaps and then applying EYM is tempting but not a good idea in general: it fits the fake zeros as data.",
+  "Interpretable completion: $V = SB$ with known features $B \\in \\mathbb{R}^{p\\times m}$ and a binary selector $s \\in \\{0,1\\}^p$, $\\sum s_i = k$; it mirrors sparse regression.",
+  "With $R = \\frac{1}{\\gamma}\\|U\\|_2^2$ it becomes a binary convex problem $\\min_{s} c(s)$, solved by stochastic cutting planes on sampled rows and columns.",
+  "General completion: scale invariance ($UD$, $D^{-1}V$) lets us fix $\\|V\\|_2 = 1$; a dual reformulation gives $\\min_{\\|V\\|_2=1} c(V)$.",
+  "fastImpute = projected gradient descent on the sphere + stochastic sub-matrices of $O(\\sqrt{mn}\\log\\sqrt{mn})$ samples + column chunking; cost $O(|\\Omega|(k\\alpha + k^2))$ vs optimal $O(|\\Omega|k\\alpha)$."
+ ],
+ "topics": [
+  {
+   "n": "Matrices as data and the completion task",
+   "x": "A matrix encodes interactions: $M_{ij}$ is the interaction between $i$ and $j$, and matrices come with well-understood tools (eigenvalues, SVD). Examples: user × product purchases, user × movie Netflix ratings, patient × gene data, where gray cells are missing, not zero."
+  },
+  {
+   "n": "The low-rank assumption",
+   "x": "Missing data cannot be filled without structure; low rank assumes the $i$–$j$ interaction depends on few factors (sparsity) whose effects add (linearity). Formally $A_i = \\sum_{l=1}^k u_{il} v_l$, i.e. $A = UV$ with $U$ $n\\times k$ and $V$ $k\\times m$."
+  },
+  {
+   "n": "Formulation, Eckart–Young–Mirsky and prior work",
+   "x": "Completion minimizes $\\frac{1}{n}\\sum_{(i,j)\\in\\Omega}(X_{ij}-A_{ij})^2 + R(U,V)$ subject to $X = UV$. For a complete matrix, EYM says the truncated SVD $\\sum_{i\\le k}\\sigma_i u_i v_i^T$ is the best rank-$k$ Frobenius fit, but zero-filling the gaps first is not a good idea. Prior methods: nuclear-norm/SDP relaxation ($R = \\|X\\|_*$), iterative SVD, gradient descent, alternating minimization, Grassmann manifold optimization."
+  },
+  {
+   "n": "Interpretable (inductive) matrix completion",
+   "x": "Restrict $V = SB$ with known feature matrix $B \\in \\mathbb{R}^{p\\times m}$ and require only $k$ of the $p$ features to be used: $S = \\mathrm{diag}(s)$, $s \\in S_k^p = \\{s \\in \\{0,1\\}^p: \\sum s_i = k\\}$, $R = \\frac{1}{\\gamma}\\|U\\|_2^2$. Like sparse regression, it reformulates to a binary convex problem $\\min_{s\\in S_k^p} c(s)$, solved with stochastic cutting planes; OptComplete scales to $n = 10^6$, $m = 10^5$ with near-zero MAPE in simulations."
+  },
+  {
+   "n": "General completion: normalization and dual reformulation",
+   "x": "With $R = \\frac{1}{\\gamma}\\|U\\|_2^2$, the factorization is defined only up to scaling ($UD$, $D^{-1}V$), so impose $\\|V\\|_2 = 1$. The inner minimization over $U$ is solved in closed form, giving $c(V) = \\frac{1}{n}\\sum_i \\tilde a_i^T(I_m - V(\\frac{I_k}{\\gamma} + V^T W_i V)^{-1}V^T)\\tilde a_i$ with indicator matrices $W_i$ and zero-filled rows $\\tilde a_i = a_i W_i$."
+  },
+  {
+   "n": "fastImpute: algorithm and results",
+   "x": "Projected gradient descent keeps $\\|V\\|_2 = 1$ via a $\\cos\\lambda$/$\\sin\\lambda$ step along the sphere; objective and gradient use random sub-matrices with $O(\\sqrt{mn}\\log\\sqrt{mn})$ samples, and column chunking makes the cost linear in $m_t$. It reached lower MAPE in less time than softImpute-ALS, softImpute-SVD and MFSGD in simulations, and beat softImpute-ALS on Netflix (13.8% vs 20.1% MAPE on 471,268 × 14,538)."
+  }
+ ],
+ "cards": [
+  {
+   "f": "What are the two components of the low-rank assumption?",
+   "b": "(Sparsity) the interaction between $i$ and $j$ is affected by a small number of underlying factors; (Linearity) the effect of each factor is additive.",
+   "x": "Low rank fails if either one fails: many factors, or factors that interact non-additively.",
+   "t": 1,
+   "ref": "lecture21.pdf p.10"
+  },
+  {
+   "f": "Write row $i$ of $A$ under the low-rank assumption and its matrix form.",
+   "b": "$A_i = u_{i1}v_1 + \\dots + u_{ik}v_k$; stacking rows gives $A = UV$ with $U \\in \\mathbb{R}^{n\\times k}$ (user weights) and $V \\in \\mathbb{R}^{k\\times m}$ (factor rows $v_1,\\dots,v_k$).",
+   "x": "Each user is a weighted sum of $k$ shared product profiles.",
+   "t": 1,
+   "ref": "lecture21.pdf p.14"
+  },
+  {
+   "f": "State the general matrix completion problem.",
+   "b": "$\\min_{U,V} \\frac{1}{n}\\sum_{(i,j)\\in\\Omega}(X_{ij}-A_{ij})^2 + R(U,V)$ s.t. $X = UV$, $U \\in \\mathbb{R}^{n\\times k}$, $V \\in \\mathbb{R}^{k\\times m}$.",
+   "x": "Squared loss on observed pairs only + regularization + low-rank constraint.",
+   "t": 2,
+   "ref": "lecture21.pdf p.18"
+  },
+  {
+   "f": "Eckart–Young–Mirsky theorem.",
+   "b": "For $A$ $n\\times m$ ($n \\ge m$) with SVD $A = U\\Sigma V^T$, $\\sigma_1 > \\dots > \\sigma_m$, the rank-$k$ $X$ minimizing $\\|X - A\\|_F$ is $X = \\sum_{i=1}^k \\sigma_i u_i v_i^T$.",
+   "x": "Truncated SVD solves the fully observed problem exactly.",
+   "t": 2,
+   "ref": "lecture21.pdf p.22"
+  },
+  {
+   "f": "Why not fill missing entries with 0 and apply Eckart–Young–Mirsky?",
+   "b": "EYM fits every entry, so the filled zeros are treated as real observations and the rank-$k$ fit is pulled toward 0 where no data exist; the completion loss sums only over $\\Omega$.",
+   "x": "A missing rating is unknown, not a rating of zero.",
+   "t": 2,
+   "ref": "lecture21.pdf p.23"
+  },
+  {
+   "f": "Prior approaches to matrix completion listed in the lecture.",
+   "b": "Nuclear norm / semidefinite relaxation ($R = \\|X\\|_*$), iterative SVD, gradient descent, alternating minimization, Grassmann manifold optimization.",
+   "x": "Nuclear norm is the convex surrogate of rank.",
+   "t": 2,
+   "ref": "lecture21.pdf p.24"
+  },
+  {
+   "f": "Inductive / interpretable matrix completion: what changes?",
+   "b": "$V = SB$, where $B \\in \\mathbb{R}^{p\\times m}$ is a known feature matrix, so each factor $v_i = s_{i1}b_1 + \\dots + s_{ip}b_p$ is a combination of known features.",
+   "x": "Factors are tied to observable product features instead of being free.",
+   "t": 3,
+   "ref": "lecture21.pdf p.25"
+  },
+  {
+   "f": "What sparsity is added in interpretable completion, and how is it encoded?",
+   "b": "Only $k$ of the $p$ known features are useful: $S = \\mathrm{diag}(s)$, $s \\in S_k^p = \\{s \\in \\{0,1\\}^p: \\sum_i s_i = k\\}$, with $R(U,S) = \\frac{1}{\\gamma}\\|U\\|_2^2$, $U \\in \\mathbb{R}^{n\\times p}$.",
+   "x": "A dense combination of features is not interpretable; a selection of $k$ is.",
+   "t": 3,
+   "ref": "lecture21.pdf p.31"
+  },
+  {
+   "f": "Binary convex reformulation of interpretable completion.",
+   "b": "$\\min_{s\\in S_k^p} c(s) = \\frac{1}{n}\\sum_{i=1}^n \\tilde a_i\\big(I_m + \\gamma W_i(\\sum_j s_j K_j)W_i\\big)^{-1}\\tilde a_i^T$, $K_j = b_j^T b_j \\in \\mathbb{R}^{m\\times m}$, $b_j$ the $j$-th row of $B$.",
+   "x": "Same structure as the sparse ridge regression reformulation earlier in the course.",
+   "t": 3,
+   "ref": "lecture21.pdf p.33"
+  },
+  {
+   "f": "Stochastic cutting-plane algorithm: cut and speed-up.",
+   "b": "At $s_t$ add $\\eta \\ge c(s_t) + \\nabla c(s_t)^T(s - s_t)$; approximate $c$ and $\\nabla c$ by randomly sampling $r$ rows and $s$ columns of $A$.",
+   "x": "Convex $c$ means each tangent plane is a valid lower bound.",
+   "t": 3,
+   "ref": "lecture21.pdf p.34"
+  },
+  {
+   "f": "Why can general matrix completion impose $\\|V\\|_2 = 1$?",
+   "b": "For any feasible $U, V$, the pair $UD$, $D^{-1}V$ (appropriate diagonal $D$) gives the same $X$, so the scale of $V$ can be fixed without loss.",
+   "x": "Removes a scaling degeneracy; the sphere constraint is still non-convex.",
+   "t": 4,
+   "ref": "lecture21.pdf p.45"
+  },
+  {
+   "f": "Dual reformulation of general matrix completion.",
+   "b": "$\\min_{\\|V\\|_2=1} c(V) = \\frac{1}{n}\\sum_{i=1}^n \\tilde a_i^T\\big(I_m - V(\\frac{I_k}{\\gamma} + V^T W_i V)^{-1}V^T\\big)\\tilde a_i$.",
+   "x": "The inner minimization over $U$ is eliminated, leaving a problem in $V$ only.",
+   "t": 4,
+   "ref": "lecture21.pdf p.47"
+  },
+  {
+   "f": "Define $W_i$ and $\\tilde a_i$ in the reformulations.",
+   "b": "$W_i \\in \\mathbb{R}^{m\\times m}$ diagonal with $(W_i)_{jj} = 1$ iff $(i,j)\\in\\Omega$, else 0; $\\tilde a_i = a_i W_i$, where $a_i$ is row $i$ of $A$ with unknown entries set to 0.",
+   "x": "$W_i$ masks the loss to user $i$'s observed products.",
+   "t": 4,
+   "ref": "lecture21.pdf p.47"
+  },
+  {
+   "f": "fastImpute update rule.",
+   "b": "Projected gradient descent on the sphere: $V_{i+1} = V_i\\cos\\lambda + (\\text{gradient component orthogonal to } V_i\\text{, normalized})\\sin\\lambda$, instead of plain $V_{i+1} = V_i - \\lambda\\nabla c(V_i)$.",
+   "x": "The cos/sin step stays on $\\|V\\|_2 = 1$.",
+   "t": 5,
+   "ref": "lecture21.pdf p.48"
+  },
+  {
+   "f": "How large are fastImpute's random sub-matrices?",
+   "b": "$n_t, m_t$ are chosen so the submatrix has $O(\\sqrt{mn}\\log(\\sqrt{mn}))$ samples, enough to keep matrix recovery feasible [CT10].",
+   "x": "Too few samples and the low-rank matrix is not identifiable.",
+   "t": 5,
+   "ref": "lecture21.pdf p.49"
+  },
+  {
+   "f": "Column chunking in fastImpute and its complexity.",
+   "b": "If $A = UV$, split $A$ into column blocks $[A_1,\\dots,A_{n/l}]$ and fit each to get $U[V_1,\\dots,V_{n/l}]$; this makes the $O(n_t m_t^2)$ gradient step linear in $m_t$. fastImpute is $O(|\\Omega|(k\\alpha + k^2))$ vs optimal $O(|\\Omega|k\\alpha)$.",
+   "x": "Low rank means all column blocks share the same $U$.",
+   "t": 5,
+   "ref": "lecture21.pdf p.50"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "In the Netflix ratings matrix on the slides, what does a gray cell represent?",
+   "o": [
+    "No rating was given (the entry is missing)",
+    "A rating of zero",
+    "The lowest possible rating",
+    "A movie that is not available to that user"
+   ],
+   "a": 0,
+   "e": "Gray means no rating: the value is unknown. Reading it as a zero is the exact trap that makes zero-filling misleading.",
+   "d": "easy",
+   "t": 0,
+   "src": "lecture21.pdf p.8"
+  },
+  {
+   "q": "Which two components make up the low-rank assumption?",
+   "o": [
+    "Sparsity (few underlying factors) and linearity (additive factor effects)",
+    "Convexity and smoothness of the loss",
+    "Independence and identical distribution of entries",
+    "Sparsity and non-negativity of the factors"
+   ],
+   "a": 0,
+   "e": "The slides split low rank into sparsity and linearity. Non-negativity is a different factorization (NMF) assumption, not part of low rank.",
+   "d": "easy",
+   "t": 1,
+   "src": "lecture21.pdf p.10"
+  },
+  {
+   "q": "In $A = UV$ with $A \\in \\mathbb{R}^{n\\times m}$ and $k$ factors, what are the dimensions of $U$ and $V$?",
+   "o": [
+    "$U$: $n\\times k$, $V$: $k\\times m$",
+    "$U$: $n\\times m$, $V$: $m\\times k$",
+    "$U$: $k\\times n$, $V$: $m\\times k$",
+    "$U$: $m\\times k$, $V$: $k\\times n$"
+   ],
+   "a": 0,
+   "e": "Each user row $A_i$ is a combination of $k$ factor rows $v_l \\in \\mathbb{R}^{1\\times m}$, so $U$ is $n\\times k$ and $V$ is $k\\times m$; the product is $n\\times m$.",
+   "d": "easy",
+   "t": 1,
+   "src": "lecture21.pdf p.14"
+  },
+  {
+   "q": "A rating matrix has $n = 10{,}000$ users and $m = 1{,}000$ products and is modeled as rank $k = 5$. How many parameters do $U$ and $V$ have together?",
+   "o": [
+    "55,000 (vs. 10,000,000 entries in $A$)",
+    "50,000 (vs. 10,000,000 entries in $A$)",
+    "11,000 (vs. 10,000,000 entries in $A$)",
+    "5,000,000 (vs. 10,000,000 entries in $A$)"
+   ],
+   "a": 0,
+   "e": "$U$: $10{,}000 \\times 5 = 50{,}000$; $V$: $5 \\times 1{,}000 = 5{,}000$; total $k(n+m) = 55{,}000$. 50,000 forgets $V$; 11,000 is $n+m$ without the factor $k$.",
+   "d": "medium",
+   "t": 1,
+   "src": "lecture21.pdf p.14"
+  },
+  {
+   "q": "In the general matrix completion objective, the squared loss is summed over which entries?",
+   "o": [
+    "Only the known pairs $(i,j) \\in \\Omega$",
+    "All $n \\times m$ entries",
+    "Only the missing entries",
+    "Entries where $X_{ij} \\neq 0$"
+   ],
+   "a": 0,
+   "e": "The loss is $\\sum_{(i,j)\\in\\Omega}(X_{ij}-A_{ij})^2$: only observed entries carry information. Summing over all entries would require values for the missing cells.",
+   "d": "medium",
+   "t": 2,
+   "src": "lecture21.pdf p.18"
+  },
+  {
+   "q": "By Eckart–Young–Mirsky, the best rank-$k$ approximation of a fully observed $A$ in Frobenius norm is:",
+   "o": [
+    "$\\sum_{i=1}^k \\sigma_i u_i v_i^T$ using the $k$ largest singular values",
+    "$\\sum_{i=m-k+1}^m \\sigma_i u_i v_i^T$ using the $k$ smallest singular values",
+    "The first $k$ columns of $A$",
+    "$\\sum_{i=1}^k u_i v_i^T$, dropping the singular values"
+   ],
+   "a": 0,
+   "e": "The truncated SVD keeps the top-$k$ singular triplets, each weighted by $\\sigma_i$. Dropping $\\sigma_i$ gives a matrix with the wrong scale.",
+   "d": "easy",
+   "t": 2,
+   "src": "lecture21.pdf p.22"
+  },
+  {
+   "q": "A fully observed $A$ has singular values $(5, 3, 1, 0.5)$. Let $X$ be the best rank-2 approximation. What is $\\|A - X\\|_F^2$?",
+   "o": [
+    "1.25",
+    "1.5",
+    "34",
+    "1.0"
+   ],
+   "a": 0,
+   "e": "$X = \\sigma_1u_1v_1^T + \\sigma_2u_2v_2^T$, so $A - X = \\sum_{i>2}\\sigma_iu_iv_i^T$ and, by orthonormality, $\\|A-X\\|_F^2 = 1^2 + 0.5^2 = 1.25$. 1.5 adds the discarded $\\sigma$'s without squaring; 34 is the energy that is kept.",
+   "d": "hard",
+   "t": 2,
+   "src": "lecture21.pdf p.22"
+  },
+  {
+   "q": "Why is it not (necessarily) a good idea to fill missing entries with 0 and then apply Eckart–Young–Mirsky?",
+   "o": [
+    "The zeros are treated as observed data, so the low-rank fit is pulled toward 0 on cells with no information",
+    "The SVD cannot be computed for a matrix that contains zeros",
+    "Eckart–Young–Mirsky only holds for square matrices",
+    "Zero-filling makes the matrix full rank, so no rank-$k$ approximation exists"
+   ],
+   "a": 0,
+   "e": "EYM minimizes error over every entry, including the fake zeros, while the completion loss uses only $\\Omega$. The theorem is stated for $n \\ge m$, not only square matrices, and any matrix has a rank-$k$ approximation.",
+   "d": "medium",
+   "t": 2,
+   "src": "lecture21.pdf p.23"
+  },
+  {
+   "q": "Which regularizer is used in the nuclear norm relaxation approach to matrix completion?",
+   "o": [
+    "$R(\\cdot) = \\|X\\|_*$",
+    "$R(\\cdot) = \\|X\\|_0$",
+    "$R(\\cdot) = \\frac{1}{\\gamma}\\|U\\|_2^2$ with $\\|V\\|_2 = 1$",
+    "$R(\\cdot) = \\|X\\|_F^2$"
+   ],
+   "a": 0,
+   "e": "Nuclear norm / SDP relaxation uses $\\|X\\|_*$, the convex surrogate of rank. $\\frac{1}{\\gamma}\\|U\\|_2^2$ with $\\|V\\|_2=1$ is this lecture's own formulation, not the prior-work relaxation.",
+   "d": "easy",
+   "t": 2,
+   "src": "lecture21.pdf p.24"
+  },
+  {
+   "q": "In inductive (interpretable) matrix completion, $V$ is restricted to:",
+   "o": [
+    "$V = SB$, where $B \\in \\mathbb{R}^{p\\times m}$ is a known feature matrix",
+    "$V = B$: the known features are used directly as factors",
+    "$U = SB$, where $B$ holds known user features",
+    "$V$ is free, but $U$ must have $k$ non-zeros per row"
+   ],
+   "a": 0,
+   "e": "Each factor $v_i = s_{i1}b_1 + \\dots + s_{ip}b_p$ is a combination of known product features. Using $B$ directly would skip the selection step that picks $k$ of the $p$ features.",
+   "d": "medium",
+   "t": 3,
+   "src": "lecture21.pdf p.25"
+  },
+  {
+   "q": "Why does interpretable matrix completion add the assumption that only $k$ of the $p$ known features are useful?",
+   "o": [
+    "A general linear combination of known features is not very interpretable",
+    "It is needed to make the squared loss convex",
+    "The feature matrix $B$ is unknown and must be estimated",
+    "It reduces the number of users that must be observed"
+   ],
+   "a": 0,
+   "e": "The slide's motivation is interpretability: a dense mix of all $p$ features says little, a selection of $k$ names the drivers. $B$ is known, not estimated.",
+   "d": "medium",
+   "t": 3,
+   "src": "lecture21.pdf p.28"
+  },
+  {
+   "q": "In the interpretable formulation, which set does the selector $s$ belong to?",
+   "o": [
+    "$S_k^p = \\{s \\in \\{0,1\\}^p : \\sum_{i=1}^p s_i = k\\}$",
+    "$\\{s \\in [0,1]^p : \\sum_i s_i \\le k\\}$",
+    "$\\{s \\in \\mathbb{R}^p : \\|s\\|_1 \\le k\\}$",
+    "$\\{s \\in \\{0,1\\}^k : \\sum_i s_i = p\\}$"
+   ],
+   "a": 0,
+   "e": "$s$ is binary of length $p$ with exactly $k$ ones, placed on the diagonal of $S$. The box and $\\ell_1$ sets are relaxations, not the exact formulation.",
+   "d": "medium",
+   "t": 3,
+   "src": "lecture21.pdf p.31"
+  },
+  {
+   "q": "The slides say problem (1), $\\min_{s\\in S_k^p}\\min_U \\frac{1}{n}\\sum_{\\Omega}(X_{ij}-A_{ij})^2$ s.t. $X = USB$ with $R = \\frac{1}{\\gamma}\\|U\\|_2^2$, 'looks like sparse regression'. What creates the analogy?",
+   "o": [
+    "A binary vector picks exactly $k$ of $p$ features, with a ridge-type penalty on the continuous weights $U$",
+    "The loss is absolute error, as in robust regression",
+    "Each row of $U$ is constrained to $k$ non-zeros, like Lasso",
+    "The problem is solved by an $\\ell_1$ relaxation of $s$"
+   ],
+   "a": 0,
+   "e": "Cardinality-constrained selection via binary $s$ plus a $\\frac{1}{\\gamma}\\|\\cdot\\|_2^2$ penalty is the sparse ridge regression template, which also leads to a binary convex reformulation and cutting planes. The sparsity is on features through $S$, not on rows of $U$.",
+   "d": "hard",
+   "t": 3,
+   "src": "lecture21.pdf p.31"
+  },
+  {
+   "q": "At iterate $s_t$, which hyperplane does the stochastic cutting-plane algorithm add?",
+   "o": [
+    "$\\eta \\ge c(s_t) + \\nabla c(s_t)^T(s - s_t)$",
+    "$\\eta \\le c(s_t) + \\nabla c(s_t)^T(s - s_t)$",
+    "$\\eta \\ge c(s_t)$",
+    "$\\eta \\ge \\nabla c(s_t)^T s$"
+   ],
+   "a": 0,
+   "e": "Because $c$ is convex, its tangent plane is a global under-estimator, so $\\eta \\ge$ tangent is a valid cut. The 'stochastic' part is evaluating $c$ and $\\nabla c$ on sampled rows and columns.",
+   "d": "medium",
+   "t": 3,
+   "src": "lecture21.pdf p.34"
+  },
+  {
+   "q": "Why can general matrix completion restrict to $\\|V\\|_2 = 1$ without losing solutions?",
+   "o": [
+    "For any feasible $U, V$, the pair $UD$, $D^{-1}V$ gives the same $X$, so the scale of $V$ is arbitrary",
+    "The ratings are normalized to $[0,1]$",
+    "The regularizer already penalizes $\\|V\\|$",
+    "It makes the problem convex"
+   ],
+   "a": 0,
+   "e": "The factorization has a scaling degeneracy, so fixing $\\|V\\|_2 = 1$ removes it. It does not make the problem convex: a sphere is a non-convex set.",
+   "d": "medium",
+   "t": 4,
+   "src": "lecture21.pdf p.45"
+  },
+  {
+   "q": "$m = 4$ products; user $i$ has rated only products 1 and 3, with $a_i = (4, ?, 2, ?)$. What are $W_i$ and $\\tilde a_i$ in the dual reformulation?",
+   "o": [
+    "$W_i = \\mathrm{diag}(1,0,1,0)$, $\\tilde a_i = (4, 0, 2, 0)$",
+    "$W_i = \\mathrm{diag}(0,1,0,1)$, $\\tilde a_i = (0, ?, 0, ?)$",
+    "$W_i = \\mathrm{diag}(1,0,1,0)$, $\\tilde a_i = (4, 3, 2, 3)$ (row mean filled)",
+    "$W_i = I_4$, $\\tilde a_i = (4, 0, 2, 0)$"
+   ],
+   "a": 0,
+   "e": "$(W_i)_{jj} = 1$ iff $(i,j)\\in\\Omega$, and $\\tilde a_i = a_iW_i$ with unknowns set to 0. Mean-filling is not part of the formulation, and $W_i = I_4$ would treat the zeros as observed.",
+   "d": "medium",
+   "t": 4,
+   "src": "lecture21.pdf p.47"
+  },
+  {
+   "q": "fastImpute updates $V_{i+1} = V_i\\cos\\lambda + (\\cdot)\\sin\\lambda$ rather than $V_{i+1} = V_i - \\lambda\\nabla c(V_i)$. Why?",
+   "o": [
+    "The feasible set $\\|V\\|_2 = 1$ is a sphere; the cos/sin step moves along it using the gradient component orthogonal to $V$, so every iterate stays feasible",
+    "Plain gradient descent diverges on convex objectives",
+    "The cos/sin factors are a learning-rate decay schedule",
+    "It turns the non-convex problem into a convex one"
+   ],
+   "a": 0,
+   "e": "A plain gradient step leaves the unit sphere; the projected (great-circle) step keeps $\\|V\\|_2 = 1$. It is a feasibility device, not a step-size schedule, and the problem stays non-convex.",
+   "d": "hard",
+   "t": 5,
+   "src": "lecture21.pdf p.48"
+  },
+  {
+   "q": "A fastImpute gradient step costs $O(n_t m_t^2)$. With $m_t = 1{,}000$ columns split into chunks of $l = 100$ columns, roughly how does the per-step cost change?",
+   "o": [
+    "About 10× lower",
+    "About 100× lower",
+    "Unchanged",
+    "About 10× higher"
+   ],
+   "a": 0,
+   "e": "Unchunked: $n_t \\cdot 1000^2 = 10^6 n_t$. Chunked: $10$ chunks $\\times\\, n_t \\cdot 100^2 = 10^5 n_t$, i.e. 10× lower; cost becomes linear in $m_t$. 100× would be the cost of a single chunk, ignoring that there are 10 of them.",
+   "d": "hard",
+   "t": 5,
+   "src": "lecture21.pdf p.50"
+  }
+ ],
+ "written": [
+  {
+   "q": "(a) State the low-rank assumption for an incomplete user × product matrix $A \\in \\mathbb{R}^{n\\times m}$, including its two components, and give a scenario where each component is likely false. (b) Write the general matrix completion optimization problem. (c) Explain why filling the missing entries with 0 and applying Eckart–Young–Mirsky is not a sound approach.",
+   "m": "(a) Low rank: each row is driven by $k \\ll \\min(n,m)$ factors, $A_i = u_{i1}v_1 + \\dots + u_{ik}v_k$, i.e. $A = UV$ with $U \\in \\mathbb{R}^{n\\times k}$, $V \\in \\mathbb{R}^{k\\times m}$. Sparsity: few underlying factors drive the $i$–$j$ interaction; it fails when preferences depend on many idiosyncratic factors. Linearity: factor effects add; it fails when factors interact (e.g. a user likes a feature only together with another), so the effect is not a sum. (b) $\\min_{U,V} \\frac{1}{n}\\sum_{(i,j)\\in\\Omega}(X_{ij}-A_{ij})^2 + R(U,V)$ s.t. $X = UV$, with $\\Omega$ the observed pairs. (c) EYM gives the best rank-$k$ Frobenius fit $\\sum_{i\\le k}\\sigma_iu_iv_i^T$ to a complete matrix, summing error over all entries. After zero-filling, the zeros count as data, so the fit is pulled toward 0 wherever entries are missing (typically most of the matrix), whereas the completion loss counts only $\\Omega$.",
+   "k": [
+    "$A = UV$ with correct dimensions",
+    "Names sparsity and linearity correctly",
+    "Plausible failure case for each component",
+    "Objective sums only over $\\Omega$, with regularizer and $X = UV$",
+    "EYM = truncated SVD on a complete matrix",
+    "Zero-filling treats missing as observed zeros and biases the fit"
+   ],
+   "t": 1
+  },
+  {
+   "q": "Compare interpretable and general matrix completion as presented in the lecture: (a) the formulation of each (constraint on $V$, regularizer, normalization); (b) the reformulation each is turned into; (c) the algorithm used to solve each and the tricks that make it scale.",
+   "m": "(a) Interpretable: $V = SB$ with known features $B \\in \\mathbb{R}^{p\\times m}$, $S = \\mathrm{diag}(s)$, $s \\in S_k^p = \\{s\\in\\{0,1\\}^p: \\sum s_i = k\\}$, regularizer $\\frac{1}{\\gamma}\\|U\\|_2^2$; this picks $k$ of $p$ interpretable features, like sparse regression. General: $V$ free, same regularizer, normalized to $\\|V\\|_2 = 1$ because $UD$, $D^{-1}V$ give the same $X$. (b) Interpretable becomes a binary convex problem $\\min_{s\\in S_k^p} c(s) = \\frac{1}{n}\\sum_i \\tilde a_i(I_m + \\gamma W_i(\\sum_j s_jK_j)W_i)^{-1}\\tilde a_i^T$ with $K_j = b_j^Tb_j$. General becomes the dual $\\min_{\\|V\\|_2=1} c(V) = \\frac{1}{n}\\sum_i \\tilde a_i^T(I_m - V(\\frac{I_k}{\\gamma} + V^TW_iV)^{-1}V^T)\\tilde a_i$; in both, $W_i$ masks observed entries and $\\tilde a_i$ zero-fills unknowns. (c) Interpretable: stochastic cutting planes, adding $\\eta \\ge c(s_t) + \\nabla c(s_t)^T(s-s_t)$ with $c$ and $\\nabla c$ estimated on $r$ sampled rows and $s$ sampled columns. General: fastImpute, projected gradient descent on the sphere ($\\cos\\lambda$/$\\sin\\lambda$ step), stochastic sub-matrices with $O(\\sqrt{mn}\\log\\sqrt{mn})$ samples to keep recovery feasible, and column chunking so the $O(n_tm_t^2)$ step becomes linear in $m_t$; total $O(|\\Omega|(k\\alpha + k^2))$ vs optimal $O(|\\Omega|k\\alpha)$.",
+   "k": [
+    "$V = SB$ with binary cardinality-$k$ selector",
+    "$\\|V\\|_2 = 1$ justified by scale invariance",
+    "Regularizer $\\frac{1}{\\gamma}\\|U\\|_2^2$ in both",
+    "Binary convex $c(s)$ vs dual $c(V)$, with $W_i$, $\\tilde a_i$",
+    "Cutting-plane cut written correctly, with sampling",
+    "fastImpute: projected GD on the sphere, sub-sampling, chunking, complexity"
+   ],
+   "t": 3
+  }
+ ]
+}

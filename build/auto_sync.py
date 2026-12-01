@@ -147,10 +147,12 @@ def publish(paths):
                 raise SystemExit('%s: missing "%s"' % (p, k))
         course = os.path.basename(p).split('-')[0]
         folder = next(c['lectures'] for c in COURSES if c['id'] == course)
-        rel = 'Atlas/Resources/Lectures/%s/%s' % (folder, u['src'])
-        if not os.path.exists(os.path.join(VAULT, *rel.split('/'))):
-            raise SystemExit('%s: src "%s" is not a file in %s' % (p, u['src'], folder))
-        decks.append(rel)
+        # one deck, or several separated by ';' (a cross-lecture set such as "Convex or Not?")
+        for name in [s.strip() for s in u['src'].split(';') if s.strip()]:
+            rel = 'Atlas/Resources/Lectures/%s/%s' % (folder, name)
+            if not os.path.exists(os.path.join(VAULT, *rel.split('/'))):
+                raise SystemExit('%s: src "%s" is not a file in %s' % (p, name, folder))
+            decks.append(rel)
     subprocess.run([sys.executable, os.path.join(HERE, 'extract_slides.py')] + decks, cwd=HERE, check=True)
     subprocess.run([sys.executable, os.path.join(HERE, 'build_courses.py')], cwd=HERE, check=True)
 

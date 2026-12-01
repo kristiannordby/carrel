@@ -1,0 +1,757 @@
+{
+ "id": "cvx",
+ "label": "CVX",
+ "title": "Convex or Not?",
+ "short": "Convex or not",
+ "src": "Lecture 17.pdf; Recitation_11.pdf; Fall_2026_15_C57-L18.pdf",
+ "brief": "A drill in recognising convexity, the skill behind the second half of the course. Each question gives a function, a set or an optimisation problem; pick the verdict with the right reason. The toolbox from Lecture 17 and Recitation 11: the chord definition, the second-order test (Hessian PSD everywhere, or $f''\\ge0$ in one variable), the first-order test (tangents underestimate), and the rules that preserve convexity (nonnegative sums, affine composition, pointwise max, convex non-decreasing of convex, norms). Then the sets (intersections yes, unions, spheres, integers and holes no) and the problems (minimise convex, $g_i\\le0$ with convex $g_i$, linear equalities). The traps are the operations that do not preserve convexity: min, products, differences, the wrong composition, and maximising a convex function.",
+ "kp": [
+  "Convex function: every chord lies on or above the graph.",
+  "Second-order test: $\\nabla^2f\\succeq0$ everywhere (1-D: $f''\\ge0$); one point is not enough.",
+  "PSD check: all eigenvalues $\\ge0$; a positive diagonal is necessary, not sufficient.",
+  "Preserved: nonnegative sums, affine composition, max, convex non-decreasing $\\circ$ convex, norms.",
+  "Not preserved: min, products, differences, composition with the wrong monotonicity.",
+  "Affine composition needs no monotonicity: $-\\log(a^\\top x-b)$ is convex.",
+  "Sets: sublevel sets of convex functions and intersections are convex; level sets, superlevel sets, unions and integers are not.",
+  "Convex problem: minimise convex (or maximise concave), $g_i(x)\\le0$ with convex $g_i$, linear equalities.",
+  "Maximising a convex function, or a non-linear equality, makes a problem non-convex.",
+  "Payoff: in a convex problem every local minimum is global."
+ ],
+ "topics": [
+  {
+   "n": "One variable: the second-derivative test",
+   "x": "In one variable, a twice-differentiable $f$ is convex exactly when $f''(x)\\ge0$ on its whole domain (equivalently, $f'$ never decreases). Monotonicity, sign, boundedness and having a minimum are all irrelevant."
+  },
+  {
+   "n": "Rules that preserve convexity",
+   "x": "Build convex functions from known ones: nonnegative sums, composition with an affine map, pointwise maximum, $h(g(x))$ with $h$ convex non-decreasing and $g$ convex, and norms. When the rules are silent (min, products, differences), check directly."
+  },
+  {
+   "n": "Several variables: the Hessian test",
+   "x": "A twice-differentiable $f$ is convex iff its Hessian is positive semidefinite everywhere. For quadratics $\\tfrac12x^\\top Px$, that is $P\\succeq0$. Judge the whole Hessian by its eigenvalues, not term by term or by the diagonal."
+  },
+  {
+   "n": "Convex sets",
+   "x": "Every segment between two points of the set stays inside. Balls, polyhedra and sublevel sets of convex functions are convex, and so are their intersections. Spheres, unions, superlevel sets and integer points are not."
+  },
+  {
+   "n": "Convex optimisation problems",
+   "x": "Three requirements: minimise a convex objective (or maximise a concave one), inequality constraints $g_i(x)\\le0$ with convex $g_i$, and linear equalities. LPs, convex QPs, convex QCQPs, SOCPs and portfolio variance qualify; maximising a convex function, non-linear equalities and integrality do not."
+  },
+  {
+   "n": "Why convexity matters",
+   "x": "In a convex problem every local minimum is global, and for differentiable convex $f$ a zero gradient certifies a global minimum, because every tangent plane underestimates $f$."
+  }
+ ],
+ "cards": [
+  {
+   "f": "Definition: convex function",
+   "b": "$f(\\theta x+(1-\\theta)y)\\le\\theta f(x)+(1-\\theta)f(y)$ for all $x,y$ and $\\theta\\in[0,1]$: every chord lies on or above the graph.",
+   "x": "Concave flips the inequality; only affine functions are both.",
+   "t": 0,
+   "ref": "Lecture 17.pdf p.28"
+  },
+  {
+   "f": "Second-order test",
+   "b": "For twice-differentiable $f$: convex $\\iff\\nabla^2f(x)\\succeq0$ for every $x$ in the domain. In one variable, $f''(x)\\ge0$ everywhere.",
+   "x": "Everywhere, not at one point: $x^3$ has $f''(0)=0$ and is not convex.",
+   "t": 2,
+   "ref": "Lecture 17.pdf p.35"
+  },
+  {
+   "f": "Checking $P\\succeq0$ for a 2x2 symmetric matrix",
+   "b": "Both eigenvalues $\\ge0$, which for 2x2 means trace $\\ge0$ and determinant $\\ge0$. A zero eigenvalue is allowed (convex, not strictly).",
+   "x": "A positive diagonal alone is not enough: $\\begin{pmatrix}2&4\\\\4&2\\end{pmatrix}$ has det $<0$.",
+   "t": 2,
+   "ref": "Lecture 17.pdf p.35"
+  },
+  {
+   "f": "First-order test",
+   "b": "Differentiable $f$ is convex $\\iff f(y)\\ge f(x)+\\nabla f(x)^\\top(y-x)$ for all $x,y$: tangents underestimate.",
+   "x": "In 1-D: convex $\\iff f'$ is non-decreasing.",
+   "t": 5,
+   "ref": "Lecture 17.pdf p.32"
+  },
+  {
+   "f": "Operations that preserve convexity",
+   "b": "Nonnegative sums $\\alpha f_1+\\beta f_2$; affine composition $f(Ay+b)$; pointwise max; $h(g(x))$ with $h$ convex non-decreasing and $g$ convex; every norm.",
+   "x": "Not on the list: min, products, differences, $h$ decreasing.",
+   "t": 1,
+   "ref": "Lecture 17.pdf p.29"
+  },
+  {
+   "f": "What does NOT preserve convexity",
+   "b": "Minimum of convex functions, products ($x_1x_2$), differences ($e^x-x^2$), composition with a non-convex or wrongly-monotone outer function ($e^{-x^2}$), unions of convex sets.",
+   "x": "When the rules are silent, check the Hessian directly.",
+   "t": 1,
+   "ref": "Lecture 17.pdf p.29"
+  },
+  {
+   "f": "Affine composition needs no monotonicity",
+   "b": "$f$ convex $\\Rightarrow f(Ax+b)$ convex for any $A,b$. Example: $-\\log(a^\\top x-b)$ is convex although $-\\log$ is decreasing.",
+   "x": "The non-decreasing condition is for a convex, non-affine inner function.",
+   "t": 1,
+   "ref": "Recitation_11.pdf p.10"
+  },
+  {
+   "f": "Convex set",
+   "b": "$x,y\\in S\\Rightarrow\\theta x+(1-\\theta)y\\in S$ for all $\\theta\\in[0,1]$: every segment stays inside. Intersections of convex sets are convex.",
+   "x": "Unions, spheres, integers and \"holes\" break it.",
+   "t": 3,
+   "ref": "Lecture 17.pdf p.27"
+  },
+  {
+   "f": "Sublevel vs. superlevel and level sets",
+   "b": "$\\{x: g(x)\\le t\\}$ is convex when $g$ is convex. $\\{g\\ge t\\}$ and $\\{g=t\\}$ generally are not.",
+   "x": "$\\|x\\|\\le1$ convex; $\\|x\\|=1$ and $\\|x\\|\\ge1$ not.",
+   "t": 3,
+   "ref": "Lecture 17.pdf p.27"
+  },
+  {
+   "f": "Convex optimisation problem: the three requirements",
+   "b": "Minimise a convex $f$ (or maximise a concave one); inequality constraints $g_i(x)\\le0$ with $g_i$ convex; equality constraints linear, $Ax=b$.",
+   "x": "Typical breakers: maximising a convex function, $g\\ge0$ with $g$ convex, non-linear equalities, integrality.",
+   "t": 4,
+   "ref": "Lecture 17.pdf p.38"
+  },
+  {
+   "f": "Convex problem classes from the lecture",
+   "b": "LP; convex QP ($Q\\succeq0$); QCQP with PSD constraint matrices; SOCP; SDP; Fermat-Weber and ball circumscription; portfolio variance with PSD $\\Sigma$.",
+   "x": "A QP with a negative eigenvalue in $Q$ is non-convex.",
+   "t": 4,
+   "ref": "Lecture 17.pdf p.39"
+  },
+  {
+   "f": "Local minimum = global minimum",
+   "b": "If the feasible set is convex and $f$ is convex, every local minimum is global (L17 p.40). For differentiable convex $f$ on $\\mathbb R^n$: $\\nabla f(x^*)=0\\iff x^*$ is a global minimum.",
+   "x": "Uniqueness needs more: strict or strong convexity.",
+   "t": 5,
+   "ref": "Lecture 17.pdf p.40"
+  },
+  {
+   "f": "Read the set, not the formula",
+   "b": "A set described by a non-convex function can still be convex: $\\{x_1>0,\\ x_1x_2\\ge1\\}=\\{x_1>0,\\ x_2\\ge1/x_1\\}$ is the epigraph of a convex function.",
+   "x": "Likewise $\\max\\log x_1+\\log x_2$ is convex after flipping the sign.",
+   "t": 3,
+   "ref": "Lecture 17.pdf p.27"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Convex or not? $f(x)=e^{x}$ on $\\mathbb R$.",
+   "o": [
+    "Convex: $f''(x)=e^x>0$ everywhere",
+    "Concave: it grows faster and faster",
+    "Neither: it has no minimum",
+    "Both convex and concave, because it is monotone"
+   ],
+   "a": 0,
+   "e": "In one variable the Hessian test is $f''\\ge0$ on the whole domain, and $e^x>0$. Having no minimiser has nothing to do with convexity, and only affine functions are both convex and concave.",
+   "d": "easy",
+   "t": 0,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=x^3$ on $\\mathbb R$.",
+   "o": [
+    "Neither: $f''(x)=6x$ is negative for $x<0$ and positive for $x>0$",
+    "Convex: it is increasing",
+    "Concave: its slope at 0 is 0",
+    "Convex, because $f''(0)=0$ is not negative"
+   ],
+   "a": 0,
+   "e": "The test needs $f''(x)\\ge0$ for every $x$, not just at one point. Increasing is not the same as convex: $x^3$ curves down on the left and up on the right.",
+   "d": "easy",
+   "t": 0,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\sin x$ on $\\mathbb R$.",
+   "o": [
+    "Neither: the chord between $x=-\\pi/2$ and $x=\\pi/2$ passes above it on one side and below it on the other",
+    "Convex, because it is bounded",
+    "Concave, because it is bounded above",
+    "Convex, because $|f''(x)|\\le1$"
+   ],
+   "a": 0,
+   "e": "$f''(x)=-\\sin x$ changes sign, so neither test passes. A bounded second derivative is smoothness (a ceiling on curvature), not convexity (a floor at zero).",
+   "d": "easy",
+   "t": 0,
+   "src": "Lecture 17.pdf p.28"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\log x$ on $x>0$.",
+   "o": [
+    "Concave: $f''(x)=-1/x^2<0$",
+    "Convex: it is increasing",
+    "Neither: it goes to $-\\infty$ at 0",
+    "Convex, since $-\\log x$ is concave"
+   ],
+   "a": 0,
+   "e": "A negative second derivative everywhere means concave, so $-\\log x$ is convex (it is the barrier term in Recitation 11, exercise 4). Increasing says nothing about curvature.",
+   "d": "medium",
+   "t": 0,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=1/x$ on $x>0$.",
+   "o": [
+    "Convex: $f''(x)=2/x^3>0$ on the domain",
+    "Neither: $1/x$ is not convex on $\\mathbb R\\setminus\\{0\\}$",
+    "Concave: it is decreasing",
+    "Neither: it blows up at 0"
+   ],
+   "a": 0,
+   "e": "Convexity is judged on the stated domain. On $x>0$ the second derivative is positive. On $x<0$ it would be concave, which is why the domain matters. Decreasing is not concave.",
+   "d": "medium",
+   "t": 0,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=x\\log x$ on $x>0$.",
+   "o": [
+    "Convex: $f'(x)=\\log x+1$ and $f''(x)=1/x>0$",
+    "Neither: it is negative on $(0,1)$ and positive after",
+    "Concave: $\\log x$ is concave",
+    "Neither: a product of two functions is never convex"
+   ],
+   "a": 0,
+   "e": "Its sign says nothing about curvature. Products are not convex in general (the rules don't cover them), but here the direct second-derivative check settles it: $1/x>0$.",
+   "d": "medium",
+   "t": 0,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\big(\\max\\{x,0\\}\\big)^2$ on $\\mathbb R$.",
+   "o": [
+    "Convex: $f'(x)=2\\max\\{x,0\\}$ is continuous and non-decreasing",
+    "Neither: it has a kink at 0",
+    "Not convex: $t^2$ is not non-decreasing on $\\mathbb R$, so the composition rule fails",
+    "Concave on $x<0$, so neither"
+   ],
+   "a": 0,
+   "e": "A differentiable function of one variable is convex exactly when its derivative never decreases. Here $f'$ is 0, then $2x$, with no kink in $f$ itself. The composition rule needs $h$ non-decreasing only on the values $g$ takes, here $t\\ge0$, where $t^2$ is non-decreasing. A flat piece ($f=0$) is both convex and concave, which is fine.",
+   "d": "hard",
+   "t": 0,
+   "src": "Lecture 17.pdf p.32"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\|x\\|_\\infty=\\max_i|x_i|$.",
+   "o": [
+    "Convex: it is a norm, and also a maximum of the convex functions $|x_i|$",
+    "Not convex: it has kinks",
+    "Not convex: the max of convex functions is not convex",
+    "Convex only on $x\\ge0$"
+   ],
+   "a": 0,
+   "e": "Every norm is convex (L17 p.29), and a pointwise maximum of convex functions is convex. Kinks do not matter: convexity needs no derivative. The minimum is the operation that fails.",
+   "d": "easy",
+   "t": 1,
+   "src": "Recitation_11.pdf p.10"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\|Ax-b\\|_2^2$.",
+   "o": [
+    "Convex: the convex function $\\|\\cdot\\|_2^2$ composed with the affine map $x\\mapsto Ax-b$",
+    "Convex only if $A$ has full column rank",
+    "Not convex if $A$ has more rows than columns",
+    "Concave, because of the minus sign"
+   ],
+   "a": 0,
+   "e": "Composing with an affine map preserves convexity whatever $A$ is (L17 p.29). Full column rank makes it strictly convex (unique least-squares solution), but convexity needs no assumption.",
+   "d": "medium",
+   "t": 1,
+   "src": "Recitation_11.pdf p.10"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\exp\\big(\\|Ax-b\\|_2^2\\big)$.",
+   "o": [
+    "Convex: $e^t$ is convex and non-decreasing, and $\\|Ax-b\\|_2^2$ is convex",
+    "Not convex: the composition of two convex functions is never convex",
+    "Convex only if $\\|Ax-b\\|_2\\le1$",
+    "Neither: it grows too fast"
+   ],
+   "a": 0,
+   "e": "Composition rule: $h$ convex and non-decreasing, $g$ convex, so $h(g(x))$ is convex. Composing two convex functions is not automatically convex, but it is when the outer one is non-decreasing.",
+   "d": "medium",
+   "t": 1,
+   "src": "Recitation_11.pdf p.10"
+  },
+  {
+   "q": "Convex or not? $f(x)=-\\sum_{i=1}^n\\log(a_i^\\top x-b_i)$ on $\\{x: a_i^\\top x>b_i\\ \\forall i\\}$.",
+   "o": [
+    "Convex: each term is the convex $-\\log t$ composed with an affine map, and a sum of convex functions is convex",
+    "Concave: $\\log$ is concave",
+    "Not convex: $-\\log t$ is decreasing, so the composition rule fails",
+    "Convex only if the $a_i$ are linearly independent"
+   ],
+   "a": 0,
+   "e": "Composition with an affine inner map needs no monotonicity: $f(Ay+b)$ is convex whenever $f$ is (L17 p.29). The non-decreasing condition is only needed when the inner function is convex but not affine. This log-barrier is convex.",
+   "d": "medium",
+   "t": 1,
+   "src": "Recitation_11.pdf p.10"
+  },
+  {
+   "q": "Convex or not? $f(x)=$ the sum of the $k$ largest entries of $x\\in\\mathbb R^n$.",
+   "o": [
+    "Convex: it is $\\max_{|S|=k}\\sum_{i\\in S}x_i$, a maximum of linear functions",
+    "Not convex: sorting is not a convex operation",
+    "Concave: it is a sum of order statistics",
+    "Convex only for $k=1$"
+   ],
+   "a": 0,
+   "e": "Write it as the best choice of $k$ coordinates: the maximum over all subsets $S$ of size $k$ of the linear function $\\sum_{i\\in S}x_i$. A maximum of linear functions is convex. For $k=1$ it is $\\max_i x_i$; for $k=n$ it is linear.",
+   "d": "hard",
+   "t": 1,
+   "src": "Recitation_11.pdf p.10"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\max\\{x_1+x_2,\\ 2x_1-x_2,\\ -x_1\\}$.",
+   "o": [
+    "Convex: a pointwise maximum of affine functions, i.e. piecewise-linear convex",
+    "Not convex: it is not differentiable",
+    "Neither: one piece decreases in $x_1$",
+    "Concave: it is piecewise linear"
+   ],
+   "a": 0,
+   "e": "Every piece is affine, hence convex, and their maximum is convex (L17 p.29). That is why LP can model such objectives with an epigraph variable $z\\ge$ each piece (L1 p.49). Piecewise linear can be concave too, but only as a minimum of affine pieces.",
+   "d": "medium",
+   "t": 1,
+   "src": "Fall_2026_15_C57-L1.pdf p.49"
+  },
+  {
+   "q": "Convex or not? $f(x)=3x_1^2+2|x_2|+e^{-x_1}$.",
+   "o": [
+    "Convex: a nonnegative combination of convex functions",
+    "Not convex: $|x_2|$ is not differentiable",
+    "Not convex: $e^{-x_1}$ is decreasing",
+    "Convex only on $x\\ge0$"
+   ],
+   "a": 0,
+   "e": "Each term is convex: $x_1^2$, $|x_2|$ (a norm in one dimension), and $e^{-x_1}$ (second derivative $e^{-x_1}>0$; decreasing is irrelevant). Positive weights keep the sum convex.",
+   "d": "medium",
+   "t": 1,
+   "src": "Lecture 17.pdf p.29"
+  },
+  {
+   "q": "Convex or not? $f(x)=-\\log\\big(1-\\|x\\|_2^2\\big)$ on $\\|x\\|_2<1$.",
+   "o": [
+    "Convex: $h(t)=-\\log(1-t)$ is convex and increasing for $t<1$, and $\\|x\\|_2^2$ is convex",
+    "Concave: it contains a $\\log$",
+    "Not convex: $-\\log$ is decreasing",
+    "Neither: it blows up at the boundary"
+   ],
+   "a": 0,
+   "e": "$h'(t)=1/(1-t)>0$ and $h''(t)=1/(1-t)^2>0$, so $h$ is convex and non-decreasing; the composition rule applies. Blowing up at the edge of the domain is normal for barriers.",
+   "d": "hard",
+   "t": 1,
+   "src": "Lecture 17.pdf p.29"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\min\\{x^2,\\ (x-2)^2\\}$ on $\\mathbb R$.",
+   "o": [
+    "Not convex: $f(0)=f(2)=0$ but $f(1)=1$, above the chord",
+    "Convex: it is built from two convex functions",
+    "Convex: the min of convex functions is convex, like the max",
+    "Concave: the minimum operation is concave"
+   ],
+   "a": 0,
+   "e": "The rules give the maximum, not the minimum. A minimum of convex functions can have two separate valleys, and the chord test fails between them. That is also why problems with \"or\" constraints are non-convex.",
+   "d": "hard",
+   "t": 1,
+   "src": "Lecture 17.pdf p.29"
+  },
+  {
+   "q": "Convex or not? $f(x)=e^{-x^2}$ on $\\mathbb R$.",
+   "o": [
+    "Neither: $f''(x)=(4x^2-2)e^{-x^2}$ changes sign at $x=\\pm1/\\sqrt2$",
+    "Convex: $e^t$ is convex and increasing",
+    "Concave: it has a single maximum",
+    "Convex: it is a composition of convex functions"
+   ],
+   "a": 0,
+   "e": "The composition rule needs the inner function convex, but $-x^2$ is concave, so the rule says nothing. Check directly: the bell curve is concave near 0 and convex in its tails. A single peak does not make a function concave.",
+   "d": "hard",
+   "t": 1,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=e^x-x^2$ on $\\mathbb R$.",
+   "o": [
+    "Neither: $f''(x)=e^x-2$ is negative for $x<\\ln2$ and positive after",
+    "Convex: $e^x$ and $x^2$ are both convex",
+    "Concave: subtracting a convex function makes it concave",
+    "Convex for large $x$, so convex"
+   ],
+   "a": 0,
+   "e": "The rules allow nonnegative combinations only. A difference of convex functions can be anything, so check the second derivative. Convex for large $x$ is not enough: the test must hold everywhere.",
+   "d": "medium",
+   "t": 1,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=x_1x_2$ on $\\mathbb R^2$.",
+   "o": [
+    "Neither: $\\nabla^2f=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ has eigenvalues $1$ and $-1$",
+    "Convex: $x_1$ and $x_2$ are both convex",
+    "Convex on $\\mathbb R^2$, since the diagonal of the Hessian is $\\ge0$",
+    "Concave: it is a product"
+   ],
+   "a": 0,
+   "e": "A product of convex functions is not convex in general. A nonnegative diagonal is necessary for PSD but not sufficient: along $u=(1,-1)$, $u^\\top Hu=-2<0$, a saddle.",
+   "d": "medium",
+   "t": 2,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=x_1^2-x_2^2$.",
+   "o": [
+    "Neither: $\\nabla^2f=\\mathrm{diag}(2,-2)$ is indefinite",
+    "Convex: it contains $x_1^2$",
+    "Concave: it contains $-x_2^2$",
+    "Convex, because it has a stationary point at 0"
+   ],
+   "a": 0,
+   "e": "Upward curvature along $x_1$ and downward along $x_2$ make a saddle. Having a stationary point says nothing about convexity.",
+   "d": "easy",
+   "t": 2,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=x_1^2+x_1x_2+x_2^2$.",
+   "o": [
+    "Convex: $\\nabla^2f=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ has eigenvalues 1 and 3",
+    "Not convex: the cross term $x_1x_2$ is not convex",
+    "Neither: the Hessian has a positive off-diagonal entry",
+    "Convex only on $x\\ge0$"
+   ],
+   "a": 0,
+   "e": "Judge the whole Hessian, not term by term: a non-convex piece can sit inside a convex sum. Eigenvalues $2\\pm1$ are both positive, so $f$ is even strictly convex.",
+   "d": "medium",
+   "t": 2,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=x_1^2+4x_1x_2+x_2^2$.",
+   "o": [
+    "Neither: $\\nabla^2f=\\begin{pmatrix}2&4\\\\4&2\\end{pmatrix}$ has eigenvalues 6 and $-2$",
+    "Convex: both diagonal entries are positive",
+    "Convex: it is a sum of squares",
+    "Convex, because its determinant is positive"
+   ],
+   "a": 0,
+   "e": "Eigenvalues $2\\pm4$. Positive diagonal entries are not enough; the determinant is $4-16=-12<0$, a negative eigenvalue. Along $x_1=-x_2$, $f=-2x_1^2$ curves down.",
+   "d": "hard",
+   "t": 2,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? $f(x)=\\tfrac12x^\\top Px$ with $P=\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}$.",
+   "o": [
+    "Convex: $P$ has eigenvalues 0 and 5, so $P\\succeq0$ (convex, though not strictly)",
+    "Not convex: $\\det P=0$",
+    "Not convex: an off-diagonal entry is larger than a diagonal one",
+    "Strictly convex: all entries are positive"
+   ],
+   "a": 0,
+   "e": "Convexity needs $P\\succeq0$ (nonnegative eigenvalues), and a zero eigenvalue is allowed. $f=\\tfrac12(x_1+2x_2)^2$ is flat along $(2,-1)$: convex with a whole line of minimisers. Positive entries do not imply PSD (see the previous question).",
+   "d": "hard",
+   "t": 2,
+   "src": "Lecture 17.pdf p.35"
+  },
+  {
+   "q": "Convex or not? Portfolio variance $f(x)=x^\\top\\Sigma x$, where $\\Sigma$ is a covariance matrix.",
+   "o": [
+    "Convex: a covariance matrix is positive semidefinite",
+    "Not convex if some assets are negatively correlated",
+    "Convex only for long-only portfolios $x\\ge0$",
+    "Concave: risk falls when you diversify"
+   ],
+   "a": 0,
+   "e": "Any covariance matrix is PSD, since $x^\\top\\Sigma x=\\mathrm{Var}(x^\\top r)\\ge0$, whatever the signs of the correlations. So minimising variance, or bounding it with $x^\\top\\Sigma x\\le\\sigma$, is convex (L17 p.39).",
+   "d": "easy",
+   "t": 2,
+   "src": "Lecture 17.pdf p.39"
+  },
+  {
+   "q": "Convex or not? The ball $\\{x:\\|x-c\\|_2\\le r\\}$.",
+   "o": [
+    "Convex: it is a sublevel set of the convex function $\\|x-c\\|_2$",
+    "Not convex: its boundary is curved",
+    "Convex only in two dimensions",
+    "Convex only if $c=0$"
+   ],
+   "a": 0,
+   "e": "A segment between two points within distance $r$ of $c$ stays within distance $r$ (triangle inequality). A curved boundary is fine as long as it bulges outward.",
+   "d": "easy",
+   "t": 3,
+   "src": "Lecture 17.pdf p.27"
+  },
+  {
+   "q": "Convex or not? The sphere $\\{x:\\|x\\|_2=1\\}$.",
+   "o": [
+    "Not convex: the midpoint of $x$ and $-x$ is $0$, which is not on the sphere",
+    "Convex: it is the boundary of a convex ball",
+    "Convex: it is a level set of a convex function",
+    "Convex in one dimension only"
+   ],
+   "a": 0,
+   "e": "Level sets of convex functions need not be convex; only sublevel sets $\\{f\\le t\\}$ are. Even in one dimension $\\{-1,1\\}$ is not convex. This is why $\\|x\\|=1$ as a constraint breaks convexity.",
+   "d": "medium",
+   "t": 3,
+   "src": "Lecture 17.pdf p.27"
+  },
+  {
+   "q": "Convex or not? $\\{x\\in\\mathbb R:\\ x^2\\ge1\\}$.",
+   "o": [
+    "Not convex: it is $(-\\infty,-1]\\cup[1,\\infty)$, and the segment from $-1$ to $1$ leaves it",
+    "Convex: $x^2$ is convex",
+    "Convex: it is defined by a single inequality",
+    "Convex: it is closed"
+   ],
+   "a": 0,
+   "e": "$\\{g\\le0\\}$ with $g$ convex is convex, but $\\{g\\ge0\\}$ (a superlevel set of a convex function) generally is not. Here $g=x^2-1$ gives two pieces.",
+   "d": "medium",
+   "t": 3,
+   "src": "Lecture 17.pdf p.27"
+  },
+  {
+   "q": "Convex or not? $\\{x\\in\\mathbb R^2:\\ x_1>0,\\ x_1x_2\\ge1\\}$.",
+   "o": [
+    "Convex: it is $\\{x_1>0,\\ x_2\\ge1/x_1\\}$, the region above the graph of the convex function $1/x_1$",
+    "Not convex: $x_1x_2$ is not a convex function",
+    "Not convex: it is a superlevel set",
+    "Convex only for $x_2>0$"
+   ],
+   "a": 0,
+   "e": "The defining function is not convex, but the set can still be: rewrite it. On $x_1>0$, $x_1x_2\\ge1$ is $x_2\\ge1/x_1$, the epigraph of a convex function, which is a convex set. Read the set, not just the formula.",
+   "d": "hard",
+   "t": 3,
+   "src": "Lecture 17.pdf p.27"
+  },
+  {
+   "q": "Convex or not? $\\{0,1\\}^n$ (binary vectors).",
+   "o": [
+    "Not convex: the midpoint of $0$ and $e_1$ is $\\tfrac12e_1$, not binary",
+    "Convex: it is the corners of a cube, and the cube is convex",
+    "Convex: it is finite",
+    "Convex if $n=1$"
+   ],
+   "a": 0,
+   "e": "Its convex hull is the cube $[0,1]^n$, but the set itself is just the corners. Integrality is the classic source of non-convexity, which is why integer programs are hard.",
+   "d": "easy",
+   "t": 3,
+   "src": "Lecture 17.pdf p.27"
+  },
+  {
+   "q": "Convex or not? $\\{x: Ax\\le b\\}\\cap\\{x:\\|x\\|_2\\le1\\}$.",
+   "o": [
+    "Convex: a polyhedron intersected with a ball, and intersections of convex sets are convex",
+    "Not convex: mixing linear and non-linear constraints breaks convexity",
+    "Convex only if the polyhedron lies inside the ball",
+    "Not convex if the intersection is empty"
+   ],
+   "a": 0,
+   "e": "Intersection preserves convexity (L17 p.27), so you can stack convex constraints freely. The empty set counts as convex.",
+   "d": "medium",
+   "t": 3,
+   "src": "Lecture 17.pdf p.27"
+  },
+  {
+   "q": "Convex or not? $[0,1]\\cup[2,3]$.",
+   "o": [
+    "Not convex: the segment from 1 to 2 leaves the set",
+    "Convex: a union of convex sets is convex",
+    "Convex: each piece is an interval",
+    "Convex because it is closed and bounded"
+   ],
+   "a": 0,
+   "e": "Intersections preserve convexity; unions do not. Disjunctions (\"either this range or that\") create gaps, which is why they need binary variables to model.",
+   "d": "medium",
+   "t": 3,
+   "src": "Lecture 17.pdf p.27"
+  },
+  {
+   "q": "Convex or not? $\\min_x\\ \\|x\\|_2$ s.t. $Ax=b$.",
+   "o": [
+    "Convex: a convex objective with linear equality constraints",
+    "Not convex: the objective is not differentiable at 0",
+    "Not convex: equality constraints are never allowed",
+    "Convex only if $A$ is square"
+   ],
+   "a": 0,
+   "e": "A convex problem has a convex objective (minimised), convex $g_i(x)\\le0$, and linear equalities $Ax=b$ (L17 p.38). Linear equalities are fine; non-linear ones are not.",
+   "d": "medium",
+   "t": 4,
+   "src": "Lecture 17.pdf p.38"
+  },
+  {
+   "q": "Convex or not? $\\min_x\\ c^\\top x$ s.t. $\\|x\\|_2=1$.",
+   "o": [
+    "Not convex: a non-linear equality constraint makes the feasible set the sphere",
+    "Convex: the objective is linear",
+    "Convex: the norm is convex",
+    "Convex if $c\\ne0$"
+   ],
+   "a": 0,
+   "e": "Equalities must be affine. The sphere is not convex. (Relaxing to $\\|x\\|_2\\le1$ gives a convex problem; here it has the same solution, $-c/\\|c\\|$, but that is luck, not a rule.)",
+   "d": "medium",
+   "t": 4,
+   "src": "Lecture 17.pdf p.38"
+  },
+  {
+   "q": "Convex or not? $\\max\\ \\log x_1+\\log x_2$ s.t. $x_1+x_2\\le1$, $x>0$.",
+   "o": [
+    "Convex: maximising a concave function is minimising the convex $-\\log x_1-\\log x_2$",
+    "Not convex: it is a maximisation",
+    "Not convex: $\\log$ is concave",
+    "Convex only if the constraint is an equality"
+   ],
+   "a": 0,
+   "e": "Convex optimisation means minimising a convex function, or equivalently maximising a concave one. Flip the sign. The trap is the reverse: maximising a convex function.",
+   "d": "medium",
+   "t": 4,
+   "src": "Lecture 17.pdf p.38"
+  },
+  {
+   "q": "Convex or not? $\\max_x\\ \\|x\\|_2$ s.t. $Ax\\le b$ (a bounded polyhedron).",
+   "o": [
+    "Not convex: it maximises a convex function",
+    "Convex: the objective and the constraints are both convex",
+    "Convex: the feasible set is a polyhedron",
+    "Convex, because the maximum is attained at a vertex"
+   ],
+   "a": 0,
+   "e": "Convex objective plus convex set is a convex problem only when you minimise. Maximising a norm over a polytope is NP-hard in general, and the optimum sits at one of possibly exponentially many vertices.",
+   "d": "medium",
+   "t": 4,
+   "src": "Lecture 17.pdf p.38"
+  },
+  {
+   "q": "Convex or not? $\\min\\ x^\\top Qx+c^\\top x$ s.t. $Ax=b$, $x\\ge0$, where $Q$ has a negative eigenvalue.",
+   "o": [
+    "Not convex: the objective is a non-convex quadratic",
+    "Convex: the constraints are linear",
+    "Convex: quadratic programs are always convex",
+    "Convex if $c=0$"
+   ],
+   "a": 0,
+   "e": "A QP is convex exactly when $Q\\succeq0$ (L17 p.24). With a negative eigenvalue the objective curves down along some direction, and local minima need not be global. Linear constraints cannot fix a non-convex objective.",
+   "d": "hard",
+   "t": 4,
+   "src": "Fall_2026_15_C57-L1.pdf p.18"
+  },
+  {
+   "q": "Convex or not? $\\min\\ \\|A_0x+b_0\\|^2-c_0^\\top x$ s.t. $\\|A_ix+b_i\\|^2-c_i^\\top x-d_i\\le0$, $i=1..m$.",
+   "o": [
+    "Convex: each function is a convex quadratic in \"sum of squares\" form, with $\\le0$ constraints",
+    "Not convex: quadratic constraints are never convex",
+    "Convex only if $m=1$",
+    "Not convex: the linear terms $-c_i^\\top x$ break it"
+   ],
+   "a": 0,
+   "e": "This is the convex QCQP on L17 p.39: each $Q_i=A_i^\\top A_i\\succeq0$, and adding linear terms keeps a function convex. Quadratic constraints are convex when their matrix is PSD and they read $\\le$.",
+   "d": "medium",
+   "t": 4,
+   "src": "Lecture 17.pdf p.39"
+  },
+  {
+   "q": "Convex or not? $\\min\\ c^\\top x$ s.t. $Ax\\le b$, $x\\in\\mathbb Z^n$.",
+   "o": [
+    "Not convex: integrality makes the feasible set a scatter of points",
+    "Convex: every function in it is linear",
+    "Convex: it is a linear program",
+    "Convex if the LP relaxation has an integral solution"
+   ],
+   "a": 0,
+   "e": "An LP is convex (L17 p.39), but the integer constraint is not a $g(x)\\le0$ with convex $g$: the feasible set is lattice points. If the LP relaxation happens to be integral you can solve the LP instead, but the integer program itself is still non-convex.",
+   "d": "medium",
+   "t": 4,
+   "src": "Lecture 17.pdf p.38"
+  },
+  {
+   "q": "Convex or not? $\\min\\ x_1^2+x_2^2$ s.t. $x_1^2+x_2^2\\ge1$.",
+   "o": [
+    "Not convex: the feasible set (outside the unit disc) is not convex",
+    "Convex: every function in it is convex",
+    "Convex: the constraint is a single quadratic inequality",
+    "Convex, since every feasible point on the circle is optimal"
+   ],
+   "a": 0,
+   "e": "Convex constraints must read $g(x)\\le0$ with $g$ convex. Here $1-x_1^2-x_2^2\\le0$ has a concave $g$, and the feasible region has a hole. Many optima (the whole circle) is a symptom of non-convexity here, not a proof of convexity.",
+   "d": "hard",
+   "t": 4,
+   "src": "Lecture 17.pdf p.38"
+  },
+  {
+   "q": "Why does it matter whether a problem is convex?",
+   "o": [
+    "Every local minimum is a global minimum, so a local method like gradient descent finds the true optimum",
+    "Convex problems always have a unique solution",
+    "Convex problems can be solved exactly by the simplex method",
+    "Only convex problems have optimal solutions"
+   ],
+   "a": 0,
+   "e": "The local-equals-global theorem (L17 p.40) is the payoff. Uniqueness needs more (strict or strong convexity), simplex is for LPs, and non-convex problems also have optima; they are just hard to certify.",
+   "d": "easy",
+   "t": 5,
+   "src": "Lecture 17.pdf p.40"
+  },
+  {
+   "q": "The first-order condition $f(y)\\ge f(x)+\\nabla f(x)^\\top(y-x)$ for all $x,y$ says that:",
+   "o": [
+    "Every tangent plane lies below the function, so local slope information gives a global lower bound",
+    "The function lies below its tangent planes",
+    "The gradient is zero only at the minimum",
+    "The function grows at least quadratically"
+   ],
+   "a": 0,
+   "e": "That underestimator is what makes $\\nabla f(x^*)=0$ sufficient for a global minimum: plug in $x^*$ and every $f(y)\\ge f(x^*)$. Quadratic growth is strong convexity (L18 p.23); lying below tangents is concavity.",
+   "d": "medium",
+   "t": 5,
+   "src": "Lecture 17.pdf p.32"
+  },
+  {
+   "q": "The feasible region of a problem is $\\{x: g_1(x)\\le0,\\dots,g_m(x)\\le0,\\ Ax=b\\}$ with every $g_i$ convex. Why is it a convex set?",
+   "o": [
+    "Each $\\{g_i\\le0\\}$ is a sublevel set of a convex function, $\\{Ax=b\\}$ is affine, and intersections of convex sets are convex",
+    "Because the objective is convex",
+    "Because linear constraints make any set convex",
+    "It is convex only if the $g_i$ are also concave"
+   ],
+   "a": 0,
+   "e": "Each building block is convex and intersection preserves convexity (L17 pp.27, 38). The objective plays no role in the shape of the feasible set.",
+   "d": "medium",
+   "t": 5,
+   "src": "Lecture 17.pdf p.38"
+  }
+ ],
+ "written": [
+  {
+   "q": "For each function, say convex, concave or neither, and justify in one line with a rule or a second-derivative/Hessian check: (a) $f(x)=e^{3x-1}+x^4$; (b) $f(x)=\\max\\{\\|x\\|_1,\\ x_1^2\\}$; (c) $f(x)=\\sqrt{x}$ on $x\\ge0$; (d) $f(x)=x_1^2+3x_1x_2+x_2^2$; (e) $f(x)=\\log(1+e^{x})$; (f) $f(x)=\\min\\{|x|,\\ 1\\}$.",
+   "m": "(a) Convex: $e^{3x-1}$ is $e^t$ composed with an affine map, $x^4$ has $12x^2\\ge0$, and the sum is convex.\n(b) Convex: $\\|x\\|_1$ is a norm and $x_1^2$ is convex, and their pointwise max is convex.\n(c) Concave: $f''(x)=-\\tfrac14x^{-3/2}<0$ for $x>0$.\n(d) Neither: Hessian $\\begin{pmatrix}2&3\\\\3&2\\end{pmatrix}$, determinant $4-9<0$, eigenvalues 5 and $-1$.\n(e) Convex: $f''(x)=\\sigma(x)(1-\\sigma(x))>0$ (the logistic loss).\n(f) Neither. Not convex: the chord from $(0,0)$ to $(2,1)$ has midpoint value $\\tfrac12$, but $f(1)=1$ lies above it (a minimum of convex functions need not be convex). Not concave: the chord from $(-1,1)$ to $(1,1)$ sits at 1, but $f(0)=0$ lies below it.",
+   "k": [
+    "(a) convex via affine composition plus a sum",
+    "(b) convex via norm plus max",
+    "(c) concave via second derivative",
+    "(d) neither via indefinite Hessian",
+    "(e) convex via $f''>0$",
+    "(f) not convex via a chord counterexample; min does not preserve convexity"
+   ],
+   "t": 1
+  },
+  {
+   "q": "Decide whether each problem is a convex optimisation problem; if not, name the feature that breaks it: (a) $\\min\\ \\sum_i w_i\\|x-c_i\\|_2$ s.t. $Ax\\le b$ (Fermat-Weber); (b) $\\min\\ x^\\top\\Sigma x$ s.t. $\\mu^\\top x\\ge r$, $\\mathbf 1^\\top x=1$; (c) $\\max\\ x^\\top\\Sigma x$ s.t. $\\mathbf 1^\\top x=1$, $x\\ge0$; (d) $\\min\\ \\|x\\|_1$ s.t. $\\|Ax-b\\|_2\\le\\varepsilon$; (e) $\\min\\ c^\\top x$ s.t. $x_ix_j=0$ for all $i\\ne j$, $\\mathbf 1^\\top x=1$, $x\\ge0$.",
+   "m": "(a) Convex: a nonnegative sum of norms of affine maps, over a polyhedron.\n(b) Convex: $\\Sigma\\succeq0$ makes the objective convex; $\\mu^\\top x\\ge r$ is linear ($r-\\mu^\\top x\\le0$), and the budget constraint is a linear equality.\n(c) Not convex: it maximises a convex function. The optimum sits at a vertex of the simplex (all money in the highest-variance asset).\n(d) Convex: a norm objective, and $\\|Ax-b\\|_2-\\varepsilon\\le0$ is a convex function $\\le0$ (an SOCP).\n(e) Not convex: $x_ix_j=0$ are non-linear equality constraints. The feasible set is the $n$ vertices $e_i$, a non-convex set (it picks a single asset, i.e. a disjunction).",
+   "k": [
+    "(a) convex: sum of norms",
+    "(b) convex: PSD covariance, linear constraints",
+    "(c) not convex: maximising a convex function",
+    "(d) convex: norm $\\le$ constant is a convex constraint",
+    "(e) not convex: non-linear equalities / disjunctive feasible set",
+    "States the three requirements: convex objective minimised, convex $\\le$ constraints, linear equalities"
+   ],
+   "t": 4
+  }
+ ]
+}
